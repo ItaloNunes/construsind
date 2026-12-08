@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,6 +9,18 @@ from .config import config
 from .routes import auth, cadastros, financeiro, publico, vendas
 
 app = FastAPI(title="Construsind API", version="1.0.0")
+log = logging.getLogger("construsind")
+
+
+# Fica por dentro do CORS: um erro inesperado volta como JSON legível (e com CORS), não como "sem conexão".
+@app.middleware("http")
+async def erros_inesperados(request: Request, call_next):
+    try:
+        return await call_next(request)
+    except Exception:  # noqa: BLE001
+        log.exception("Erro inesperado em %s %s", request.method, request.url.path)
+        return JSONResponse(status_code=500, content={"detail": "Algo deu errado no servidor. Tente de novo; se continuar, avise o suporte."})
+
 
 app.add_middleware(
     CORSMiddleware,

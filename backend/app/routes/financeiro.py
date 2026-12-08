@@ -107,7 +107,8 @@ def visao_geral(u=Depends(usuario_atual), db=Depends(get_db)):
     else:
         props_vis = props
     vendas = [p for p in props_vis if p["status"] in estoque.PROPOSTA_VENDA]
-    parcelas = db.table("parcelas").select("*").in_("proposta_id", [p["id"] for p in vendas] or ["-"]).execute().data
+    ids_vendas = [p["id"] for p in vendas]
+    parcelas = db.table("parcelas").select("*").in_("proposta_id", ids_vendas).execute().data if ids_vendas else []
     h = hoje().isoformat()
     abertas = [x for x in parcelas if x["status"] == "aberta"]
     leads = db.table("leads").select("*").execute().data
