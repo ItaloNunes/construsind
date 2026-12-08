@@ -82,6 +82,7 @@ export function PrimeiroAcesso() {
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
   if (!usuario) return <Navigate to="/login" replace />;
+  if (usuario.senha_customizada && usuario.cadastro_completo) return <Navigate to="/painel" replace />;
   const trocar = !usuario.senha_customizada;
 
   const enviarSenha = async (e: FormEvent) => {
