@@ -49,8 +49,8 @@ export async function api<T = any>(caminho: string, o: Opts = {}): Promise<T> {
   return tipo.includes('json') ? r.json() : (undefined as T);
 }
 
-export async function abrirPdf(caminho: string) {
-  const blob = await api<Blob>(caminho);
+export async function abrirPdf(caminho: string, metodo: 'GET' | 'POST' = 'GET') {
+  const blob = await api<Blob>(caminho, metodo === 'POST' ? { metodo: 'POST', corpo: {} } : {});
   const url = URL.createObjectURL(blob);
   window.open(url, '_blank');
   setTimeout(() => URL.revokeObjectURL(url), 60_000);

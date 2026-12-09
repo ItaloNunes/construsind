@@ -186,3 +186,22 @@ def test_novo_meio_pagamento(cli, entrar):
     ha = entrar("admin")
     assert cli.post("/meios-pagamento", headers=ha, json={"codigo": "cartao credito", "nome": "Cartão de crédito"}).status_code == 200
     assert any(m["codigo"] == "cartao_credito" for m in cli.get("/meios-pagamento", headers=ha).json())
+
+
+def test_contrato_e_recibo(cli, db, entrar, expositor):
+    ha = entrar("admin")
+    p = _proposta(cli, db, ha, expositor).json()
+    assert cli.post(f"/propostas/{p['id']}/contrato", headers=ha).status_code == 409   # ainda não aprovada
+    cli.post(f"/propostas/{p['id']}/aprovar", headers=ha)
+    r1 = cli.post(f"/propostas/{p['id']}/contrato", headers=ha)
+    r2 = cli.post(f"/propostas/{p['id']}/contrato", headers=ha)
+    assert r1.status_code == 200 and r1.content[:4] == b"%PDF"
+    em = db.tabelas["contratos_emissoes"]
+    assert [(e["numero"], e["versao"]) for e in em] == [(1, 1), (1, 2)]   # mesmo número, nova versão
+    parc = sorted(db.tabelas["parcelas"], key=lambda x: x["numero"])[0]
+    assert cli.get(f"/parcelas/{parc['id']}/recibo", headers=ha).status_code == 409   # não paga
+    cli.post(f"/parcelas/{parc['id']}/baixar", headers=ha, json={"pago_em": "2026-12-01", "valor_pago": parc["valor"]})
+    rec = cli.get(f"/parcelas/{parc['id']}/recibo", headers=ha)
+    assert rec.status_code == 200 and rec.content[:4] == b"%PDF"
+    assert cli.post(f"/propostas/{p['id']}/contrato", headers=entrar("joao")).status_code == 403
+    open("/tmp/contrato_teste.pdf", "wb").write(r1.content); open("/tmp/recibo_teste.pdf", "wb").write(rec.content)

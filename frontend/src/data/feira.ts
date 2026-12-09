@@ -38,9 +38,9 @@ export const TAMANHO_2026 = [
 ] as const;
 
 export const PESQUISA = [
-  { pct: 75, titulo: 'Prospecção', texto: 'deram nota alta ou muito alta para prospecção e realização de negócios', cor: '#FF7A00' },
-  { pct: 81, titulo: 'Orçamentos', texto: 'perceberam de média a muito alta a geração de orçamentos', cor: '#0B1F55' },
-  { pct: 87, titulo: 'Próxima edição', texto: 'confirmaram interesse em voltar com estande', cor: '#1565C0' },
+  { pct: 75, titulo: 'Prospecção', texto: 'avaliaram como alta ou muito alta a prospecção e a realização de negócios', cor: '#FF7A00' },
+  { pct: 81, titulo: 'Orçamentos', texto: 'avaliaram de média a muito alta a geração de orçamentos', cor: '#0B1F55' },
+  { pct: 87, titulo: 'Próxima edição', texto: 'querem voltar com estande na próxima edição', cor: '#1565C0' },
 ];
 
 export const RODADA = {
@@ -51,11 +51,11 @@ export const RODADA = {
 };
 
 export const DIMENSOES = [
-  { titulo: 'Feira e exposição', texto: 'Contato direto com quem compra, especifica e decide. Noventa estandes em um único percurso.', imagem: 'feira-estandes' },
+  { titulo: 'Feira e exposição', texto: 'Contato direto com quem compra, especifica e decide. São 90 estandes em um único percurso.', imagem: 'feira-estandes' },
   { titulo: 'Arena científica', texto: 'Mesa redonda inédita e palestras ao longo dos três dias, com SEMPAT e ALCONPAT Brasil.', imagem: 'feira-palco' },
-  { titulo: 'Rodadas de negócios', texto: 'Encontros comerciais conduzidos para gerar resultado: oferta e demanda na mesma mesa.', imagem: 'feira-convivencia' },
+  { titulo: 'Rodadas de negócios', texto: 'Encontros comerciais organizados para gerar resultado: quem vende e quem compra na mesma mesa.', imagem: 'feira-convivencia' },
   { titulo: 'Cultura', texto: 'Talentos e artistas da região no palco, todas as noites, das 20h às 22h.', imagem: 'feira-abertura' },
-  { titulo: 'Inclusão', texto: 'Uma feira conectada à sociedade e totalmente acessível, com ilhas para associações PCD.', imagem: 'feira-lounge' },
+  { titulo: 'Inclusão', texto: 'Uma feira conectada à sociedade e acessível, com ilhas para associações de pessoas com deficiência.', imagem: 'feira-lounge' },
 ];
 
 export const PLANTA_FATOS = [
@@ -103,7 +103,7 @@ export type Cota = {
 export const COTAS: Record<'expositores' | 'instituicoes', { titulo: string; resumo: string; cotas: Cota[] }> = {
   expositores: {
     titulo: 'Empresas expositoras',
-    resumo: 'Seu estande no centro do maior encontro da construção civil do Oeste Potiguar.',
+    resumo: 'Seu estande no centro do principal encontro da construção civil do Oeste Potiguar.',
     cotas: [
       {
         nome: 'Ouro', valor: 15000, chamada: 'Destaque e conteúdo para a sua marca.',

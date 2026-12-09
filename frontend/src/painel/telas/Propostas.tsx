@@ -343,6 +343,7 @@ export function DetalheProposta() {
             </ol>
           </Cartao>
           <div className="flex flex-wrap gap-2">
+            {adm && ['aprovada', 'enviada', 'aceita'].includes(p.status) && <Botao variante="secundario" onClick={() => abrirPdf(`/propostas/${id}/contrato`, 'POST').then(() => { recarregar(); hist.recarregar(); }).catch((e) => aviso(e.message, 'erro'))}>{p.numero_contrato ? 'Gerar contrato de novo (nova versão)' : 'Gerar contrato (PDF)'}</Botao>}
             {adm && ['aprovada', 'enviada'].includes(p.status) && <Botao variante="laranja" disabled={ocupado} onClick={() => fazer(`/propostas/${id}/aceite`, {}, 'Contrato registrado.')}>Registrar contrato assinado</Botao>}
             {adm && ['aprovada', 'enviada', 'aceita'].includes(p.status) && <Botao variante="secundario" onClick={() => abrir('corrigir')}>Corrigir dados</Botao>}
             {((adm && !['cancelada', 'recusada'].includes(p.status)) || (meu && p.status === 'rascunho')) && <Botao variante="perigo" onClick={() => abrir('cancelar')}>Cancelar proposta</Botao>}

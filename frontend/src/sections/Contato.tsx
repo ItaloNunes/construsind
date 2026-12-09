@@ -99,7 +99,7 @@ export default function Contato({ escolha }: { escolha: Escolha | null }) {
                     <motion.path d="M25 41l10 10 20-22" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1" initial={{ strokeDashoffset: 1 }} animate={{ strokeDashoffset: 0 }} transition={{ duration: 0.5, delay: 0.6, ease: EASE }} />
                   </motion.svg>
                   <h3 className="mt-8 font-display text-3xl font-semibold">Recebemos seu interesse!</h3>
-                  <p className="mt-3 max-w-sm text-white/70">Nossa equipe comercial vai falar com você pelo telefone ou e-mail informado para apresentar os estandes disponíveis.</p>
+                  <p className="mt-3 max-w-sm text-white/70">Nossa equipe comercial vai entrar em contato pelo WhatsApp ou e-mail informado para apresentar os estandes disponíveis.</p>
                   {protocolo && <p className="mt-6 rounded-full bg-white/10 px-4 py-2 text-sm">Protocolo <strong className="tabular-nums">{protocolo}</strong></p>}
                   <button onClick={novo} className="mt-8 text-sm text-laranja-400 underline-offset-4 hover:underline">Enviar outro contato</button>
                 </motion.div>

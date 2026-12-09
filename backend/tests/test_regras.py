@@ -69,3 +69,11 @@ def test_valor_fora_da_tabela():
 def test_somar_meses_fim_de_mes():
     from datetime import date
     assert pagamento.somar_meses(date(2027, 1, 31), 1) == date(2027, 2, 28)
+
+
+def test_extenso():
+    from app.util import extenso_reais
+    assert extenso_reais(15000) == "quinze mil reais"
+    assert extenso_reais(3500) == "três mil e quinhentos reais"
+    assert extenso_reais(10000.5) == "dez mil reais e cinquenta centavos"
+    assert extenso_reais(1) == "um real"

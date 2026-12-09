@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../api';
+import { abrirPdf, api } from '../api';
 import { ehAdmin, useSessao } from '../sessao';
 import { Botao, brl, Campo, Carregando, Cartao, dataBr, dataHoraBr, entrada, Erro, hojeIso, lerReais, Modal, NOMES, Selo, Tabela, Titulo, useAviso, useDados, Vazio } from '../ui';
 
@@ -62,6 +62,7 @@ export function Financeiro() {
                   <td className="px-4 py-3"><Selo s={x.situacao} /></td>
                   <td className="px-4 py-3 text-right">
                     {adm && x.status === 'aberta' && <Botao variante="secundario" onClick={() => { setBaixa(x); setForm({ pago_em: hojeIso(), valor_pago: Number(x.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 }), observacao: '' }); }}>Dar baixa</Botao>}
+                    {adm && x.status === 'paga' && <Botao variante="secundario" onClick={() => abrirPdf(`/parcelas/${x.id}/recibo`).catch((e) => aviso(e.message, 'erro'))}>Recibo</Botao>}
                     {adm && x.status === 'paga' && <Botao variante="fantasma" onClick={() => estornar(x.id)}>Estornar</Botao>}
                   </td>
                 </tr>

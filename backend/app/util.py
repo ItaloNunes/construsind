@@ -106,5 +106,58 @@ def nome_titulo(s: str) -> str:
 def texto_seguro(s) -> str:
     """Troca o que a fonte do PDF não suporta, sem quebrar acentos comuns."""
     s = str(s or "")
-    s = s.replace("–", "-").replace("—", "-").replace("“", '"').replace("”", '"').replace("’", "'").replace("•", "-")
+    s = s.replace("²", "2").replace("–", "-").replace("—", "-").replace("“", '"').replace("”", '"').replace("’", "'").replace("•", "-")
     return "".join(ch for ch in unicodedata.normalize("NFC", s) if ord(ch) < 256 or ch.isspace())
+
+
+_UN = "zero um dois três quatro cinco seis sete oito nove dez onze doze treze quatorze quinze dezesseis dezessete dezoito dezenove".split()
+_DZ = "_ _ vinte trinta quarenta cinquenta sessenta setenta oitenta noventa".split()
+_CT = "_ cento duzentos trezentos quatrocentos quinhentos seiscentos setecentos oitocentos novecentos".split()
+
+
+def _ate_mil(n: int) -> str:
+    if n == 100:
+        return "cem"
+    c, r = divmod(n, 100)
+    partes = [_CT[c]] if c else []
+    if r:
+        partes.append(_UN[r] if r < 20 else _DZ[r // 10] + (f" e {_UN[r % 10]}" if r % 10 else ""))
+    return " e ".join(partes)
+
+
+def extenso_reais(v) -> str:
+    """15000.5 → 'quinze mil reais e cinquenta centavos'."""
+    d = Decimal(str(v)).quantize(Decimal("0.01"), ROUND_HALF_UP)
+    inteiro, cent = int(d), int((d - int(d)) * 100)
+    grupos, n = [], inteiro
+    while n:
+        n, g = divmod(n, 1000)
+        grupos.append(g)
+    nomes = [("", ""), ("mil", "mil"), ("milhão", "milhões"), ("bilhão", "bilhões")]
+    partes = []
+    for i in range(len(grupos) - 1, -1, -1):
+        g = grupos[i]
+        if not g:
+            continue
+        txt = "" if (i == 1 and g == 1) else _ate_mil(g)
+        sing, plur = nomes[i]
+        txt = (txt + " " + (sing if g == 1 else plur)).strip()
+        partes.append(txt)
+    if len(partes) > 1 and (grupos[0] < 100 or grupos[0] % 100 == 0) and grupos[0]:
+        texto = ", ".join(partes[:-1]) + " e " + partes[-1]
+    else:
+        texto = ", ".join(partes)
+    if inteiro:
+        texto += (" de reais" if inteiro % 1_000_000 == 0 else " reais") if inteiro != 1 else " real"
+    if cent:
+        texto += (" e " if inteiro else "") + _ate_mil(cent) + (" centavo" if cent == 1 else " centavos")
+    return texto or "zero reais"
+
+
+def doc_fmt(v) -> str:
+    d = digitos(v)
+    if len(d) == 14:
+        return f"{d[:2]}.{d[2:5]}.{d[5:8]}/{d[8:12]}-{d[12:]}"
+    if len(d) == 11:
+        return f"{d[:3]}.{d[3:6]}.{d[6:9]}-{d[9:]}"
+    return v or ""

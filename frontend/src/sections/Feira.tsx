@@ -40,7 +40,7 @@ export function Historia() {
           />
           <Revelar atraso={0.15}>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/70">
-              Mais negócios, mais conteúdo e mais encontros capazes de transformar o futuro do setor. Em 2027 a Construsind ganha uma base maior, uma área externa na rua Dracon de Albuquerque e uma grande Arena de Inovação.
+              Mais negócios, mais conteúdo e mais encontros para transformar o futuro do setor. Em 2027, a Construsind ganha uma estrutura maior, uma área externa na Rua Dracon de Albuquerque e uma grande Arena de Inovação.
             </p>
           </Revelar>
           <Revelar atraso={0.25}>

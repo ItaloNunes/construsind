@@ -46,7 +46,7 @@ export function Crescimento() {
                 <p className="font-display text-[clamp(64px,9vw,112px)] font-bold leading-none tracking-[-0.04em] text-laranja">
                   <Contador valor={12.7} fmt="x" duracao={2.2} />
                 </p>
-                <p className="mt-3 text-lg text-white/75">mais volume de vendas apurado de uma edição para a outra: de R$ 2,5 milhões para R$ 31,8 milhões, com apenas 16 participantes informando.</p>
+                <p className="mt-3 text-lg text-white/75">em volume de vendas de uma edição para a outra: de R$ 2,5 milhões para R$ 31,8 milhões. E esse número veio de apenas 16 participantes que informaram seus resultados.</p>
               </div>
             </Revelar>
           </div>
@@ -54,7 +54,7 @@ export function Crescimento() {
             {CRESCIMENTO.map((_, i) => (
               <Revelar key={i} atraso={i * 0.05}><BarraComparativa i={i} /></Revelar>
             ))}
-            <p className="mt-4 text-sm text-tinta/50">Vendas diretas e rodada de negócios apuradas em 2026.</p>
+            <p className="mt-4 text-sm text-tinta/50">Fonte: apuração da Construsind 2026 com expositores e participantes da rodada.</p>
           </div>
         </div>
       </div>
@@ -74,7 +74,7 @@ export function Tamanho2026() {
           <p className="mt-8 font-display text-[clamp(52px,9vw,128px)] font-bold leading-none tracking-[-0.035em] text-laranja">
             <Contador valor={31.8} fmt="mi" />
           </p>
-          <p className="mt-3 max-w-xl text-lg text-white/70">em vendas diretas e rodada de negócios apuradas com apenas 16 participantes.</p>
+          <p className="mt-3 max-w-xl text-lg text-white/70">em vendas diretas e na rodada de negócios, segundo os 16 participantes que responderam à apuração.</p>
         </Revelar>
         <motion.div className="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-white/10 ring-1 ring-white/10 lg:grid-cols-4" initial="o" whileInView="v" viewport={{ once: true }} variants={{ o: {}, v: { transition: { staggerChildren: 0.1 } } }}>
           {TAMANHO_2026.map((t) => (
@@ -139,7 +139,7 @@ export function Rodada() {
           <TituloMascara texto={'Oferta e demanda\nna mesma mesa'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em]" />
           <Revelar atraso={0.1}>
             <p className="mt-8 font-display text-[clamp(36px,5.4vw,68px)] font-bold leading-none tracking-[-0.03em] text-laranja"><Contador valor={RODADA.valor} fmt="brl" duracao={2.6} /></p>
-            <p className="mt-3 text-lg text-white/70">em negócios e expectativas gerados pela rodada de 2026.</p>
+            <p className="mt-3 text-lg text-white/70">em negócios fechados e encaminhados na rodada de 2026.</p>
           </Revelar>
           <div className="mt-12 grid grid-cols-3 gap-6 border-t border-white/15 pt-8">
             {[[RODADA.reunioes, 'reuniões'], [RODADA.ancoras, 'empresas âncoras'], [RODADA.fornecedores, 'fornecedores']].map(([v, r]) => (

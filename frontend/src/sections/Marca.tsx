@@ -28,7 +28,7 @@ export function Amplificacao() {
             </div>
           </div>
           <div>
-            <Revelar><p className="text-lg text-white/70">Uma presença que começa antes da feira. O plano de mídia integrado leva a sua marca para a cidade, para a imprensa e para as telas:</p></Revelar>
+            <Revelar><p className="text-lg text-white/70">A presença da sua marca começa antes da feira. O plano de mídia leva o seu nome para a cidade, a imprensa e as telas:</p></Revelar>
             <motion.ul className="mt-8 grid gap-3 sm:grid-cols-2" initial="o" whileInView="v" viewport={{ once: true, margin: '-60px' }} variants={{ o: {}, v: { transition: { staggerChildren: 0.06 } } }}>
               {AMPLIFICACAO.map((a) => (
                 <motion.li
@@ -57,7 +57,7 @@ export function Ciencia() {
           <Revelar><Rotulo>Inovação e conhecimento</Rotulo></Revelar>
           <TituloMascara texto={'SEMPAT 2027 na\nArena científica'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em] text-marinho" />
           <Revelar atraso={0.1}>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-tinta/70">Inovação é tema de destaque na Construsind. Nesta terceira edição, a parceria com a SEMPAT volta com palestras e minicursos, ao lado da ALCONPAT Brasil. Sexta-feira, 19 de março, das 18h30 às 22h.</p>
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-tinta/70">A inovação é destaque na Construsind. Nesta 3ª edição, a parceria com a SEMPAT volta com palestras e minicursos, ao lado da ALCONPAT Brasil. Sexta-feira, 19 de março, das 18h30 às 22h.</p>
           </Revelar>
           <Revelar atraso={0.2}>
             <div className="mt-10 flex flex-wrap items-end gap-x-10 gap-y-4">
@@ -86,7 +86,9 @@ export function Cultura() {
       <div className="mx-auto grid max-w-conteudo items-center gap-12 px-5 py-24 sm:px-8 md:grid-cols-[1fr_1.1fr] md:py-28">
         <Revelar className="relative order-2 md:order-1">
           <div className="relative mx-auto aspect-square max-w-[460px]">
-            <div className="absolute left-[18%] top-0 h-[62%] w-[62%] rounded-full bg-marinho" />
+            <div className="absolute left-[18%] top-0 h-[62%] w-[62%] overflow-hidden rounded-full bg-marinho ring-8 ring-laranja">
+              <img src={img('feira-multidao', true)} alt="Visitantes nos corredores da Construsind 2026" className="h-full w-full object-cover" loading="lazy" />
+            </div>
             <div className="absolute bottom-0 left-0 h-[64%] w-[64%] overflow-hidden rounded-full ring-8 ring-laranja">
               <img src={img('feira-abertura', true)} alt="Público na abertura da Construsind 2026" className="h-full w-full object-cover" loading="lazy" />
             </div>

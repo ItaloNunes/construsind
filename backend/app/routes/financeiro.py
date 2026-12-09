@@ -11,7 +11,7 @@ from ..auditoria import registrar
 from ..comum import edicao_atual, mapa, pode_ver, rotulo_estandes, um
 from ..config import config
 from ..database import get_db
-from ..pdf import pdf_proposta
+from ..pdf import pdf_contrato, pdf_proposta, pdf_recibo
 from ..seguranca import exigir, expositor_atual, usuario_atual
 from ..util import brl, data_br, dinheiro, hoje
 
@@ -220,3 +220,40 @@ def portal(a=Depends(expositor_atual), db=Depends(get_db)):
                       "valor": float(p["valor_proposto"]), "resumo": p["resumo_pagamento"], "status": p["status"], "numero_contrato": p.get("numero_contrato"),
                       "parcelas": [{"descricao": x["descricao"], "valor": float(x["valor"]), "vencimento": x["vencimento"], "status": x["status"]} for x in parc]})
     return {"expositor": {"razao_social": ex["razao_social"], "documento": ex.get("documento")}, "senha_customizada": a["senha_customizada"], "contratacoes": saida}
+
+
+# ---------------------------------------------------------------- contrato e recibo
+@router.post("/propostas/{pid}/contrato")
+def gerar_contrato(pid: str, u=Depends(exigir("admin")), db=Depends(get_db)):
+    """Gera o contrato em PDF. A 1ª emissão recebe o próximo número da edição; reemitir mantém o número e cria nova versão."""
+    from .vendas import ver_proposta
+    p = ver_proposta(pid, u, db)
+    if p["status"] not in estoque.PROPOSTA_VENDA:
+        raise HTTPException(409, "Aprove a proposta antes de gerar o contrato.")
+    if any("forma de pagamento" in x.lower() for x in p["pendencias"]):
+        raise HTTPException(422, "A forma de pagamento não fecha com o valor. Corrija antes de gerar o contrato.")
+    numero = db.rpc("atribuir_numero_contrato", {"p_proposta": pid}).execute().data
+    versao = len(db.table("contratos_emissoes").select("*").eq("proposta_id", pid).execute().data) + 1
+    nomes = {m["codigo"]: m["nome"] for m in db.table("meios_pagamento").select("*").execute().data}
+    pdf = pdf_contrato(p, edicao_atual(db), nomes, p["parcelas"], numero, versao)
+    caminho = f"contratos/{pid}/contrato-{numero}-v{versao}.pdf"
+    try:
+        db.storage.from_(config.bucket).upload(caminho, pdf, {"content-type": "application/pdf"})
+    except Exception:  # noqa: BLE001
+        caminho = ""
+    db.table("contratos_emissoes").insert({"proposta_id": pid, "numero": numero, "versao": versao, "caminho_pdf": caminho or "-", "emitido_por": u["id"]}).execute()
+    registrar(db, u, "contrato", "propostas", pid, f"Gerou o contrato nº {numero} (versão {versao}) da proposta {p['numero_exibicao']}")
+    return Response(pdf, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="contrato-{numero}-v{versao}.pdf"'})
+
+
+@router.get("/parcelas/{pid}/recibo")
+def recibo(pid: str, u=Depends(exigir("admin")), db=Depends(get_db)):
+    parc = um(db, "parcelas", pid, "Parcela não encontrada.")
+    if parc["status"] != "paga":
+        raise HTTPException(409, "Só dá para emitir recibo de parcela paga.")
+    from .vendas import ver_proposta
+    p = ver_proposta(parc["proposta_id"], u, db)
+    nomes = {m["codigo"]: m["nome"] for m in db.table("meios_pagamento").select("*").execute().data}
+    pdf = pdf_recibo(parc, p, edicao_atual(db), nomes)
+    registrar(db, u, "recibo", "parcelas", pid, f"Emitiu recibo de “{parc['descricao']}” da proposta {p['numero_exibicao']}")
+    return Response(pdf, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="recibo-{p["numero"]:04d}-{parc["numero"]}.pdf"'})

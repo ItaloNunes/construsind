@@ -71,7 +71,7 @@ export default function Hero() {
           transition={{ duration: 0.9, delay: 0.95, ease: EASE }}
           className="mt-7 max-w-xl text-lg leading-relaxed text-white/75 sm:text-xl"
         >
-          A Feira da Construção Civil do Sinduscon Oeste chega à {FEIRA.edicao} maior: 90 estandes, rodada de negócios, arena científica e uma nova área externa.
+          A Feira da Construção Civil do Sinduscon Oeste chega à {FEIRA.edicao} ainda maior: 90 estandes, rodada de negócios, arena científica e uma nova área externa.
         </motion.p>
 
         <motion.div
