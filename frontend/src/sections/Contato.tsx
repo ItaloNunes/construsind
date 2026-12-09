@@ -91,7 +91,7 @@ export default function Contato({ escolha }: { escolha: Escolha | null }) {
 
         <Revelar atraso={0.1}>
           <div className="relative overflow-hidden rounded-[32px] bg-white/[.04] p-6 ring-1 ring-white/10 backdrop-blur-xl sm:p-10">
-            <AnimatePresence mode="wait">
+            <>
               {estado === 'ok' ? (
                 <motion.div key="ok" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, ease: EASE }} className="flex min-h-[520px] flex-col items-center justify-center text-center">
                   <motion.svg viewBox="0 0 80 80" className="h-24 w-24">
@@ -146,7 +146,7 @@ export default function Contato({ escolha }: { escolha: Escolha | null }) {
                   <p className="text-center text-xs text-white/45">Usamos seus dados só para falar sobre a sua participação na feira.</p>
                 </motion.form>
               )}
-            </AnimatePresence>
+            </>
           </div>
         </Revelar>
       </div>

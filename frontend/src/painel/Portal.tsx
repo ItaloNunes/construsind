@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { logo } from '../lib/formato';
-import { api, sessao } from './api';
+import { abrirPdf, api, sessao } from './api';
 import { Botao, brl, Campo, Carregando, Cartao, dataBr, entrada, Erro, Selo } from './ui';
 
 // Portal do expositor: contratações, parcelas e troca de senha.
@@ -65,9 +65,10 @@ export default function Portal() {
                 </div>
                 <p className="mt-1 text-tinta/60">Proposta {c.numero}{c.numero_contrato ? ` · contrato nº ${c.numero_contrato}` : ''} · {brl(c.valor)}</p>
                 <p className="mt-2 rounded-xl bg-creme px-3 py-2 text-[15px]">{c.resumo}</p>
+                {c.numero_contrato && <Botao variante="secundario" className="mt-4" onClick={() => abrirPdf(`/portal/propostas/${c.id}/contrato`, 'GET', true).catch((e) => setErro(e.message))}>Baixar contrato nº {c.numero_contrato}</Botao>}
                 <div className="mt-4 divide-y divide-marinho/5">
                   {c.parcelas.map((p: any, i: number) => (
-                    <div key={i} className="flex items-center justify-between py-2 text-[15px]"><span>{p.descricao}</span><span className="flex items-center gap-3 tabular-nums">{dataBr(p.vencimento)} · {brl(p.valor)} <Selo s={p.status} /></span></div>
+                    <div key={i} className="flex items-center justify-between py-2 text-[15px]"><span>{p.descricao}</span><span className="flex items-center gap-3 tabular-nums">{dataBr(p.vencimento)} · {brl(p.valor)} <Selo s={p.status} />{p.status === 'paga' && <button onClick={() => abrirPdf(`/portal/parcelas/${p.id}/recibo`, 'GET', true).catch((e) => setErro(e.message))} className="text-sm font-semibold text-laranja-600 hover:underline">Recibo</button>}</span></div>
                   ))}
                 </div>
               </Cartao>

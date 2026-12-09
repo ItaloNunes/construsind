@@ -205,3 +205,23 @@ def test_contrato_e_recibo(cli, db, entrar, expositor):
     assert rec.status_code == 200 and rec.content[:4] == b"%PDF"
     assert cli.post(f"/propostas/{p['id']}/contrato", headers=entrar("joao")).status_code == 403
     open("/tmp/contrato_teste.pdf", "wb").write(r1.content); open("/tmp/recibo_teste.pdf", "wb").write(rec.content)
+
+
+def test_portal_baixa_contrato_e_recibo(cli, db, entrar, expositor):
+    ha = entrar("admin")
+    p = _proposta(cli, db, ha, expositor).json()
+    cli.post(f"/propostas/{p['id']}/aprovar", headers=ha)
+    r0 = cli.post(f"/expositores/{expositor["id"]}/acesso-portal", headers=ha)
+    assert r0.status_code == 200, r0.text
+    senha, login = r0.json()["senha_provisoria"], r0.json()["login"]
+    hp = {"Authorization": "Bearer " + cli.post("/portal/login", json={"usuario": login, "senha": senha}).json()["token"]}
+    assert cli.get(f"/portal/propostas/{p['id']}/contrato", headers=hp).status_code == 404   # ainda não emitido
+    cli.post(f"/propostas/{p['id']}/contrato", headers=ha)
+    r = cli.get(f"/portal/propostas/{p['id']}/contrato", headers=hp)
+    assert r.status_code == 200 and r.content[:4] == b"%PDF"
+    assert len(db.tabelas["contratos_emissoes"]) == 1                                        # baixar não cria versão
+    parc = sorted(db.tabelas["parcelas"], key=lambda x: x["numero"])[0]
+    assert cli.get(f"/portal/parcelas/{parc['id']}/recibo", headers=hp).status_code == 409
+    cli.post(f"/parcelas/{parc['id']}/baixar", headers=ha, json={"pago_em": "2026-12-01", "valor_pago": parc["valor"]})
+    assert cli.get(f"/portal/parcelas/{parc['id']}/recibo", headers=hp).content[:4] == b"%PDF"
+    assert cli.get(f"/portal/propostas/{p['id']}/contrato", headers=ha).status_code in (401, 403)  # token de equipe não serve

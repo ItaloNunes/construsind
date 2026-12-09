@@ -216,9 +216,9 @@ def portal(a=Depends(expositor_atual), db=Depends(get_db)):
     saida = []
     for p in props:
         parc = db.table("parcelas").select("*").eq("proposta_id", p["id"]).order("numero").execute().data
-        saida.append({"numero": f"{p['numero']:04d}", "estandes": rotulo_estandes([est[i] for i in estoque.estandes_da_proposta(p) if i in est]),
+        saida.append({"id": p["id"], "numero": f"{p['numero']:04d}", "estandes": rotulo_estandes([est[i] for i in estoque.estandes_da_proposta(p) if i in est]),
                       "valor": float(p["valor_proposto"]), "resumo": p["resumo_pagamento"], "status": p["status"], "numero_contrato": p.get("numero_contrato"),
-                      "parcelas": [{"descricao": x["descricao"], "valor": float(x["valor"]), "vencimento": x["vencimento"], "status": x["status"]} for x in parc]})
+                      "parcelas": [{"id": x["id"], "descricao": x["descricao"], "valor": float(x["valor"]), "vencimento": x["vencimento"], "status": x["status"]} for x in parc]})
     return {"expositor": {"razao_social": ex["razao_social"], "documento": ex.get("documento")}, "senha_customizada": a["senha_customizada"], "contratacoes": saida}
 
 
@@ -257,3 +257,41 @@ def recibo(pid: str, u=Depends(exigir("admin")), db=Depends(get_db)):
     pdf = pdf_recibo(parc, p, edicao_atual(db), nomes)
     registrar(db, u, "recibo", "parcelas", pid, f"Emitiu recibo de “{parc['descricao']}” da proposta {p['numero_exibicao']}")
     return Response(pdf, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="recibo-{p["numero"]:04d}-{parc["numero"]}.pdf"'})
+
+
+# ---------------------------------------------------------------- documentos no portal do expositor
+_LEITOR = {"id": None, "papel": "admin"}
+
+
+def _proposta_do_expositor(pid: str, a: dict, db) -> dict:
+    p = um(db, "propostas", pid, "Contratação não encontrada.")
+    if p["expositor_id"] != a["expositor_id"] or p["status"] not in estoque.PROPOSTA_VENDA:
+        raise HTTPException(404, "Contratação não encontrada.")
+    return p
+
+
+@router.get("/portal/propostas/{pid}/contrato")
+def portal_contrato(pid: str, a=Depends(expositor_atual), db=Depends(get_db)):
+    """O expositor baixa a última versão emitida do contrato (não gera número novo nem nova versão)."""
+    p = _proposta_do_expositor(pid, a, db)
+    em = db.table("contratos_emissoes").select("*").eq("proposta_id", pid).execute().data
+    if not em:
+        raise HTTPException(404, "O contrato ainda não foi emitido.")
+    ult = max(em, key=lambda e: e["versao"])
+    from .vendas import ver_proposta
+    det = ver_proposta(pid, _LEITOR, db)
+    nomes = {m["codigo"]: m["nome"] for m in db.table("meios_pagamento").select("*").execute().data}
+    pdf = pdf_contrato(det, edicao_atual(db), nomes, det["parcelas"], ult["numero"], ult["versao"])
+    return Response(pdf, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="contrato-{ult["numero"]}.pdf"'})
+
+
+@router.get("/portal/parcelas/{parc_id}/recibo")
+def portal_recibo(parc_id: str, a=Depends(expositor_atual), db=Depends(get_db)):
+    parc = um(db, "parcelas", parc_id, "Parcela não encontrada.")
+    _proposta_do_expositor(parc["proposta_id"], a, db)
+    if parc["status"] != "paga":
+        raise HTTPException(409, "O recibo sai depois que o pagamento é confirmado.")
+    from .vendas import ver_proposta
+    det = ver_proposta(parc["proposta_id"], _LEITOR, db)
+    nomes = {m["codigo"]: m["nome"] for m in db.table("meios_pagamento").select("*").execute().data}
+    return Response(pdf_recibo(parc, det, edicao_atual(db), nomes), media_type="application/pdf", headers={"Content-Disposition": 'inline; filename="recibo.pdf"'})
