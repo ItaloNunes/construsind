@@ -9,15 +9,6 @@ export type Escolha = { perfil: Perfil; cota: Cota['nome'] };
 
 const PERFIS: Perfil[] = ['expositores', 'instituicoes'];
 
-function Passo({ n, texto }: { n: number; texto: string }) {
-  return (
-    <p className="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.14em] text-marinho/60">
-      <span className="grid h-7 w-7 place-items-center rounded-full bg-marinho text-xs text-white">{n}</span>
-      {texto}
-    </p>
-  );
-}
-
 function Icone({ perfil }: { perfil: Perfil }) {
   return perfil === 'expositores' ? (
     <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9h18M3 9v11h18V9M9 20v-6h6v6" /></svg>
@@ -33,7 +24,11 @@ function Comparativo({ perfil, onEscolher }: { perfil: Perfil; onEscolher: (e: E
   const col = 'w-[84px] sm:w-[220px] flex-none';
 
   return (
-    <motion.div key={perfil} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.5, ease: EASE }} className="overflow-hidden rounded-[28px] bg-white ring-1 ring-marinho/10">
+    <motion.div key={perfil} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.5, ease: EASE }} className={`overflow-hidden rounded-[28px] bg-white ring-1 ring-marinho/10 ${perfil === 'expositores' ? 'rounded-tl-none' : 'rounded-tr-none'}`}>
+      <div className="border-b border-marinho/10 px-4 py-4 sm:px-6">
+        <p className="font-display text-lg font-semibold text-marinho sm:text-xl">Planos para {COTAS[perfil].titulo.toLowerCase()}</p>
+        <p className="mt-0.5 text-sm text-tinta/60">{COTAS[perfil].quem}</p>
+      </div>
       {/* cabeçalho */}
       <div className="flex items-stretch border-b border-marinho/10">
         <div className="flex flex-1 items-end p-4 sm:p-6">
@@ -96,37 +91,42 @@ export default function Cotas({ onEscolher }: { onEscolher: (e: Escolha) => void
         <Revelar><Rotulo>Escolha sua presença</Rotulo></Revelar>
         <TituloMascara texto={'Duas formas de\nconstruir protagonismo'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em] text-marinho" />
 
-        <div className="mt-12"><Passo n={1} texto="Quem é você?" /></div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Tipo de participação">
-          {PERFIS.map((p) => {
-            const ativo = perfil === p;
-            const menor = Math.min(...COTAS[p].cotas.map((c) => c.valor));
-            return (
-              <button
-                key={p} role="radio" aria-checked={ativo} onClick={() => setPerfil(p)}
-                className={`relative flex items-start gap-4 rounded-3xl p-5 text-left transition sm:p-6 ${ativo ? 'bg-marinho text-white shadow-[0_24px_50px_-24px_rgba(11,31,85,.6)]' : 'bg-white ring-1 ring-marinho/10 hover:ring-marinho/30'}`}
-              >
-                <span className={`grid h-12 w-12 flex-none place-items-center rounded-2xl ${ativo ? 'bg-laranja text-white' : 'bg-marinho/5 text-marinho'}`}><Icone perfil={p} /></span>
-                <span className="flex-1">
-                  <span className="flex items-center justify-between gap-3">
-                    <span className={`font-display text-lg font-semibold sm:text-xl ${ativo ? '' : 'text-marinho'}`}>{COTAS[p].titulo}</span>
-                    <span className={`grid h-6 w-6 flex-none place-items-center rounded-full border-2 ${ativo ? 'border-laranja bg-laranja' : 'border-marinho/20'}`}>
-                      {ativo && <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="white" strokeWidth="3.5" strokeLinecap="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
-                    </span>
-                  </span>
-                  <span className={`mt-1 block text-sm leading-relaxed ${ativo ? 'text-white/70' : 'text-tinta/60'}`}>{COTAS[p].quem}</span>
-                  <span className={`mt-3 block text-sm font-semibold ${ativo ? 'text-laranja-400' : 'text-marinho'}`}>A partir de {reaisCurto(menor)}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <p className="mt-10 font-display text-lg font-semibold text-marinho sm:text-xl">Você vai participar como:</p>
 
-        <div className="mt-12"><Passo n={2} texto="Compare e escolha a cota" /></div>
-        <div className="mt-4">
-          <AnimatePresence mode="wait">
-            <Comparativo key={perfil} perfil={perfil} onEscolher={onEscolher} />
-          </AnimatePresence>
+        {/* Abas grudadas na tabela: a aba ativa é da mesma cor do painel (NN/g: a aba deve estar conectada ao conteúdo que controla). */}
+        <div className="relative mt-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3" role="tablist" aria-label="Tipo de participação">
+            {PERFIS.map((p) => {
+              const ativo = perfil === p;
+              const menor = Math.min(...COTAS[p].cotas.map((c) => c.valor));
+              return (
+                <button
+                  key={p} id={`aba-${p}`} role="tab" aria-selected={ativo} aria-controls="painel-cotas" onClick={() => setPerfil(p)}
+                  className={`group relative flex items-center gap-3 rounded-t-[22px] px-3 pb-4 pt-4 text-left transition sm:gap-4 sm:px-6 sm:pb-5 sm:pt-5 ${ativo ? 'z-10 -mb-px bg-white text-marinho shadow-[0_-12px_30px_-18px_rgba(11,31,85,.35)] ring-1 ring-marinho/10 [clip-path:inset(-40px_-40px_0_-40px)]' : 'mb-2 rounded-b-[22px] bg-marinho text-white hover:bg-marinho-700'}`}
+                >
+                  {ativo && <span className="absolute inset-x-5 top-0 h-1 rounded-b bg-laranja" />}
+                  <span className={`hidden h-11 w-11 flex-none place-items-center rounded-2xl sm:grid ${ativo ? 'bg-laranja text-white' : 'bg-white/10 text-white'}`}><Icone perfil={p} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display text-[17px] font-semibold leading-tight sm:text-xl">{p === 'expositores' ? 'Empresa' : 'Instituição'}</span>
+                    <span className={`mt-0.5 block whitespace-nowrap text-[11px] sm:text-sm ${ativo ? 'text-tinta/55' : 'text-white/65'}`}><span className="hidden sm:inline">{p === 'expositores' ? 'expositora' : 'parceira'} · </span>a partir de {reaisCurto(menor)}</span>
+                  </span>
+                  {ativo ? (
+                    <span className="hidden rounded-full bg-laranja/[0.12] px-2.5 py-1 text-[11px] font-semibold text-laranja-600 sm:inline">Vendo agora</span>
+                  ) : (
+                    <span className="flex flex-none items-center gap-1 text-xs font-semibold text-laranja-400 sm:text-sm">
+                      <span className="hidden sm:inline">Ver planos</span>
+                      <motion.span animate={{ x: [0, 4, 0] }} transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}><Seta className="h-4 w-4" /></motion.span>
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <div id="painel-cotas" role="tabpanel" aria-labelledby={`aba-${perfil}`}>
+            <AnimatePresence mode="wait">
+              <Comparativo key={perfil} perfil={perfil} onEscolher={onEscolher} />
+            </AnimatePresence>
+          </div>
         </div>
         <p className="mt-5 text-sm text-tinta/50">Todas as cotas incluem estande de 9 m². São 90 estandes no total, e a escolha do estande é feita com a equipe comercial.</p>
       </div>
