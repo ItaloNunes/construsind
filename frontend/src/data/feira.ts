@@ -100,9 +100,10 @@ export type Cota = {
   itens: { texto: string; incluso: boolean }[];
 };
 
-export const COTAS: Record<'expositores' | 'instituicoes', { titulo: string; resumo: string; cotas: Cota[] }> = {
+export const COTAS: Record<'expositores' | 'instituicoes', { titulo: string; quem: string; resumo: string; cotas: Cota[] }> = {
   expositores: {
     titulo: 'Empresas expositoras',
+    quem: 'Indústrias, lojas, fornecedores e prestadores de serviço que querem vender e gerar negócios na feira.',
     resumo: 'Seu estande no centro do principal encontro da construção civil do Oeste Potiguar.',
     cotas: [
       {
@@ -131,6 +132,7 @@ export const COTAS: Record<'expositores' | 'instituicoes', { titulo: string; res
   },
   instituicoes: {
     titulo: 'Instituições parceiras',
+    quem: 'Bancos, entidades e marcas que querem visibilidade e relacionamento com todo o setor.',
     resumo: 'Sua marca entra na conversa do setor antes, durante e depois da feira.',
     cotas: [
       {
@@ -188,10 +190,11 @@ export const GALERIA = [
 ];
 
 export const RENDERS = [
-  { src: '3d-fachada', legenda: 'Entrada principal com a marca Construsind e FIERN' },
-  { src: '3d-rua', legenda: 'Área externa com máquinas e equipamentos' },
-  { src: '3d-hall', legenda: 'Hall de recepção' },
-  { src: '3d-mezanino', legenda: 'Pavilhão visto do mezanino' },
-  { src: '3d-planta', legenda: 'Arena científica no piso superior' },
-  { src: '3d-maquinas', legenda: 'Exposição de máquinas na rua' },
+  { src: '3d-fachada', titulo: 'Chegada', legenda: 'Entrada principal do Requinte Buffet com a marca Construsind e FIERN.' },
+  { src: '3d-rua', titulo: 'Rua Dracon de Albuquerque', legenda: 'A rua vira área de exposição: máquinas e equipamentos ao ar livre, ao lado da entrada.' },
+  { src: '3d-maquinas', titulo: 'Máquinas na rua', legenda: 'Vista de cima da área externa, com espaço para equipamentos de grande porte.' },
+  { src: '3d-hall', titulo: 'Hall de recepção', legenda: 'Credenciamento e boas-vindas, com acesso direto ao pavilhão.' },
+  { src: '3d-mezanino', titulo: 'Pavilhão de estandes', legenda: 'Os corredores de estandes vistos do mezanino.' },
+  { src: '3d-pavilhao', titulo: 'Vista aérea do pavilhão', legenda: 'Os 90 estandes organizados em um único percurso.' },
+  { src: '3d-planta', titulo: 'Arena científica', legenda: 'No piso superior: auditório para palestras e minicursos, com área de convivência.' },
 ];

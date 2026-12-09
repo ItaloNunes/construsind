@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useInView } from 'framer-motion';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PLANTA_FATOS, RENDERS } from '../data/feira';
 import { img } from '../lib/formato';
 import { EASE, Revelar, Rotulo, TituloMascara } from '../components/ui';
@@ -135,25 +135,89 @@ function PisoSuperior() {
   );
 }
 
-function AreaExterna() {
+function TourCena({ i, setI }: { i: number; setI: (n: number) => void }) {
+  const total = RENDERS.length;
+  const [pausa, setPausa] = useState(false);
+  const r = RENDERS[i];
+  const ir = (d: number) => setI((i + d + total) % total);
+  useEffect(() => {
+    if (pausa) return;
+    const t = setTimeout(() => ir(1), 6000);
+    return () => clearTimeout(t);
+  }, [i, pausa]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="grid h-full grid-cols-2 gap-3 p-3 sm:grid-cols-3">
-      {RENDERS.map((r, i) => (
-        <motion.figure key={r.src} className="group relative overflow-hidden rounded-2xl" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06, duration: 0.6, ease: EASE }}>
-          <img src={img(r.src, true)} alt={r.legenda} className="h-full w-full object-cover transition duration-700 ease-suave group-hover:scale-105" loading="lazy" />
-          <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 p-3 text-xs text-white opacity-0 transition group-hover:opacity-100 sm:text-sm">{r.legenda}</figcaption>
-        </motion.figure>
-      ))}
+    <div
+      className="group absolute inset-0 outline-none" tabIndex={0} aria-roledescription="carrossel" aria-label="Tour 3D da Construsind 2027"
+      onMouseEnter={() => setPausa(true)} onMouseLeave={() => setPausa(false)}
+      onKeyDown={(e) => { if (e.key === 'ArrowRight') ir(1); if (e.key === 'ArrowLeft') ir(-1); }}
+    >
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={r.src} className="absolute inset-0"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9, ease: EASE }}
+          drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.2}
+          onDragEnd={(_, info) => { if (info.offset.x < -60) ir(1); else if (info.offset.x > 60) ir(-1); }}
+        >
+          <motion.img
+            src={img(r.src)} alt={r.legenda} draggable={false}
+            className="h-full w-full select-none object-cover"
+            initial={{ scale: 1.08 }} animate={{ scale: 1 }} transition={{ duration: 7, ease: 'linear' }}
+          />
+        </motion.div>
+      </AnimatePresence>
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-marinho-950/95 via-marinho-950/20 to-transparent" />
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-7">
+        <AnimatePresence mode="wait">
+          <motion.div key={r.src} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.5, ease: EASE }} className="max-w-lg">
+            <p className="font-mono text-xs tracking-[0.2em] text-laranja">{String(i + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</p>
+            <h3 className="mt-1 font-display text-xl font-semibold sm:text-3xl">{r.titulo}</h3>
+            <p className="mt-1 hidden text-sm text-white/75 sm:block sm:text-[15px]">{r.legenda}</p>
+          </motion.div>
+        </AnimatePresence>
+        <div className="pointer-events-auto flex flex-none gap-2">
+          {[[-1, 'Anterior', 'M15 18l-6-6 6-6'], [1, 'Próxima', 'M9 6l6 6-6 6']].map(([d, t, path]) => (
+            <button key={t as string} onClick={() => ir(d as number)} aria-label={`Cena ${t}`} className="grid h-9 w-9 place-items-center sm:h-11 sm:w-11 rounded-full bg-white/10 ring-1 ring-white/20 backdrop-blur transition hover:bg-laranja hover:ring-laranja">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={path as string} /></svg>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="absolute inset-x-0 top-0 flex gap-1.5 p-4">
+        {RENDERS.map((x, k) => (
+          <button key={x.src} onClick={() => setI(k)} aria-label={x.titulo} className="h-1 flex-1 overflow-hidden rounded-full bg-white/20">
+            {k < i && <span className="block h-full w-full bg-white/80" />}
+            {k === i && <motion.span key={`${i}-${pausa}`} className="block h-full bg-laranja" initial={{ width: pausa ? '100%' : '0%' }} animate={{ width: '100%' }} transition={{ duration: pausa ? 0 : 6, ease: 'linear' }} />}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
 
-const ABAS = [['inferior', 'Piso inferior'], ['superior', 'Piso superior'], ['externa', 'Área externa (3D)']] as const;
+function TourLista({ i, setI }: { i: number; setI: (n: number) => void }) {
+  return (
+    <ol className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:px-0 lg:pb-0">
+      {RENDERS.map((r, k) => (
+        <li key={r.src} className="flex-none lg:flex-auto">
+          <button onClick={() => setI(k)} className={`flex w-full items-center gap-3 rounded-xl p-1.5 pr-3 text-left transition ${k === i ? 'bg-white/10' : 'hover:bg-white/5'}`}>
+            <img src={img(r.src, true)} alt="" className={`h-10 w-16 flex-none rounded-lg object-cover transition ${k === i ? 'ring-2 ring-laranja' : 'opacity-60'}`} loading="lazy" />
+            <span className={`whitespace-nowrap text-sm leading-tight lg:whitespace-normal ${k === i ? 'text-white' : 'text-white/60'}`}>{r.titulo}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+const ABAS = [['inferior', 'Piso inferior'], ['superior', 'Piso superior'], ['externa', 'Tour 3D']] as const;
 
 export default function Planta() {
   const [aba, setAba] = useState<(typeof ABAS)[number][0]>('inferior');
   const [foco, setFoco] = useState<Zona | null>(null);
   const [estande, setEstande] = useState<string | null>(null);
+  const [cena, setCena] = useState(0);
 
   return (
     <section id="planta" className="relative overflow-hidden bg-marinho-950 text-white">
@@ -163,7 +227,7 @@ export default function Planta() {
           <div>
             <Revelar><Rotulo claro>Planta 2027 · 18 a 20 de março</Rotulo></Revelar>
             <TituloMascara texto={'Uma base maior,\numa jornada mais qualificada'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em]" />
-            <Revelar atraso={0.1}><p className="mt-5 max-w-xl text-lg text-white/70">A planta organiza exposição, conteúdo e relacionamento em um único percurso. Passe o mouse para explorar.</p></Revelar>
+            <Revelar atraso={0.1}><p className="mt-5 max-w-xl text-lg text-white/70">A planta organiza exposição, conteúdo e relacionamento em um único percurso. Escolha uma vista e explore.</p></Revelar>
           </div>
           <div className="flex w-full gap-1 overflow-x-auto rounded-full bg-white/5 p-1 ring-1 ring-white/10 lg:w-auto" role="tablist">
             {ABAS.map(([id, t]) => (
@@ -175,13 +239,13 @@ export default function Planta() {
           </div>
         </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
-          <div className="relative aspect-[1040/560] min-h-[260px] overflow-hidden rounded-[28px] bg-marinho-900/70 ring-1 ring-white/10">
+        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <div className="relative h-[300px] w-full overflow-hidden sm:h-auto sm:aspect-[1040/560] rounded-[28px] bg-marinho-900/70 ring-1 ring-white/10">
             <AnimatePresence mode="wait">
               <motion.div key={aba} className="absolute inset-0" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.02 }} transition={{ duration: 0.5, ease: EASE }}>
                 {aba === 'inferior' && <PisoInferior foco={foco} onEstande={setEstande} />}
                 {aba === 'superior' && <PisoSuperior />}
-                {aba === 'externa' && <AreaExterna />}
+                {aba === 'externa' && <TourCena i={cena} setI={setCena} />}
               </motion.div>
             </AnimatePresence>
             <AnimatePresence>
@@ -191,7 +255,7 @@ export default function Planta() {
                 </motion.div>
               )}
             </AnimatePresence>
-            <span className="absolute bottom-3 right-4 text-[11px] text-white/40">Desenho ilustrativo</span>
+            <span className={`pointer-events-none absolute right-4 hidden text-[11px] sm:block text-white/40 ${aba === 'externa' ? 'top-8' : 'bottom-3'}`}>{aba === 'externa' ? 'Imagem ilustrativa do projeto' : 'Desenho ilustrativo'}</span>
           </div>
 
           <aside className="flex flex-col gap-6">
@@ -212,11 +276,11 @@ export default function Planta() {
                 ))}
               </ul>
             ) : aba === 'externa' ? (
-              <p className="text-[15px] leading-relaxed text-white/70">Nova área de exposição externa na rua Dracon de Albuquerque, com máquinas, casa em steel frame e uma grande Arena de Inovação. Imagens ilustrativas do projeto.</p>
+              <div className="space-y-3"><p className="hidden text-[15px] leading-relaxed text-white/70 lg:block">Percorra a feira como o visitante: da chegada pela Rua Dracon de Albuquerque até a Arena científica.</p><TourLista i={cena} setI={setCena} /></div>
             ) : (
               <p className="text-[15px] leading-relaxed text-white/70">No piso superior ficam a Construsind Decor, a Arena científica, o restaurante e o apoio operacional.</p>
             )}
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/10">
+            <div className={`${aba === 'externa' ? 'hidden' : 'grid'} grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/10`}>
               {PLANTA_FATOS.map((f) => (
                 <div key={f.rotulo} className="bg-marinho-950 p-4">
                   <p className="whitespace-nowrap font-display text-2xl font-semibold text-laranja">{f.valor}</p>
