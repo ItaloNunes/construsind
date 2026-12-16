@@ -18,6 +18,7 @@ const Contatos = lazy(() => C().then((m) => ({ default: m.Contatos })));
 const Expositores = lazy(() => C().then((m) => ({ default: m.Expositores })));
 const Estandes = lazy(() => C().then((m) => ({ default: m.Estandes })));
 const Propostas = lazy(() => P().then((m) => ({ default: m.Propostas })));
+const Tutorial = lazy(() => import('./painel/telas/Tutorial').then((m) => ({ default: m.Tutorial })));
 const VendaExpress = lazy(() => import('./painel/telas/VendaExpress').then((m) => ({ default: m.VendaExpress })));
 const NovaProposta = lazy(() => P().then((m) => ({ default: m.NovaProposta })));
 const DetalheProposta = lazy(() => P().then((m) => ({ default: m.DetalheProposta })));
@@ -48,6 +49,7 @@ export default function App() {
                     <Route path="propostas" element={<Propostas />} />
                     <Route path="propostas/nova" element={<NovaProposta />} />
                     <Route path="venda-express" element={<VendaExpress />} />
+                    <Route path="como-usar" element={<Tutorial />} />
                     <Route path="propostas/:id" element={<DetalheProposta />} />
                     <Route path="financeiro" element={<Financeiro />} />
                     <Route path="usuarios" element={<Usuarios />} />
