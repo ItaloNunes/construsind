@@ -197,8 +197,8 @@ export default function Planta() {
         <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
             <Revelar><Rotulo claro>Planta 2027 · 18 a 20 de março</Rotulo></Revelar>
-            <TituloMascara texto={'Uma base maior,\numa jornada mais qualificada'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em]" />
-            <Revelar atraso={0.1}><p className="mt-5 max-w-xl text-lg text-white/70">A planta organiza exposição, conteúdo e relacionamento em um único percurso. Escolha uma vista e explore.</p></Revelar>
+            <TituloMascara texto={'Escolha seu estande\nna planta.'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em]" />
+            <Revelar atraso={0.1}><p className="mt-5 max-w-xl text-lg text-white/70">Clique no número do estande e reserve pelo WhatsApp. São 90 estandes de 9 m².</p></Revelar>
           </div>
           <div className="flex w-full gap-1 overflow-x-auto rounded-full bg-white/5 p-1 ring-1 ring-white/10 lg:w-auto" role="tablist">
             {ABAS.map(([id, t]) => (

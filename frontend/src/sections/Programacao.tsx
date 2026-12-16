@@ -12,7 +12,7 @@ export default function Programacao() {
         <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
           <div>
             <Revelar><Rotulo>Programação · 18, 19 e 20 de março de 2027</Rotulo></Revelar>
-            <TituloMascara texto={'Três dias de feira.\nCada um com seu destaque.'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em] text-marinho" />
+            <TituloMascara texto={'18, 19 e 20 de março.\nVeja o que tem em cada dia.'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em] text-marinho" />
             <div className="mt-10 grid grid-cols-3 gap-3" role="tablist" aria-label="Dias da feira">
               {PROGRAMACAO.map((d, i) => {
                 const on = i === dia;

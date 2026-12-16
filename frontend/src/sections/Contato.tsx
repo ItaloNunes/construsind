@@ -85,7 +85,7 @@ export default function Contato({ escolha }: { escolha: Escolha | null }) {
       <div className="relative mx-auto grid max-w-conteudo gap-14 px-5 py-24 sm:px-8 md:py-32 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <Revelar><Rotulo claro>Seu próximo grande negócio começa aqui</Rotulo></Revelar>
-          <TituloMascara texto={'Construa presença.\nConquiste mercado.'} className="mt-5 font-display text-[clamp(40px,5.6vw,72px)] font-semibold leading-[1] tracking-[-0.025em] [&>span:last-child]:text-laranja" />
+          <TituloMascara texto={'Garanta seu estande\nna Construsind 2027.'} className="mt-5 font-display text-[clamp(40px,5.6vw,72px)] font-semibold leading-[1] tracking-[-0.025em] [&>span:last-child]:text-laranja" />
           <Revelar atraso={0.1}><p className="mt-6 max-w-md text-lg leading-relaxed text-white/70">{FEIRA.frase}</p></Revelar>
           <Revelar atraso={0.2}>
             <dl className="mt-12 space-y-6 border-t border-white/10 pt-8">

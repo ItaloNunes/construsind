@@ -93,7 +93,7 @@ export default function Hero() {
           transition={{ duration: 0.9, delay: 0.95, ease: EASE }}
           className="mt-4 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg"
         >
-          90 estandes, rodada de negócios, Arena Científica e uma nova área externa. Realização Sinduscon Oeste RN.
+          De 18 a 20 de março de 2027, em Mossoró: 90 estandes, rodada de negócios e Arena Científica. <strong className="font-semibold text-white">Garanta o seu estande.</strong>
         </motion.p>
 
         <motion.div

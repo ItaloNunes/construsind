@@ -81,7 +81,7 @@ export function Dimensoes() {
       <div className="mx-auto grid max-w-conteudo gap-12 px-5 py-24 sm:px-8 md:grid-cols-2 md:py-32">
         <div>
           <Revelar><Rotulo>Muito além de exposição</Rotulo></Revelar>
-          <TituloMascara texto={'Uma experiência\nem cinco frentes'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em] text-marinho" />
+          <TituloMascara texto={'O que você encontra\nna feira'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em] text-marinho" />
           <ul className="mt-10 divide-y divide-marinho/10 border-y border-marinho/10">
             {DIMENSOES.map((d, i) => {
               const on = i === ativa;
