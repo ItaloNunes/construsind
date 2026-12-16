@@ -35,7 +35,7 @@ export default function Privacidade() {
 
       <div className="mx-auto grid max-w-3xl gap-8 px-5 py-12">
         <Bloco titulo="Quem é responsável pelos seus dados">
-          <p>O controlador dos dados é o {CONTROLADOR.nome}, CNPJ {CONTROLADOR.cnpj}, com sede em Mossoró/RN, realizador e responsável pela comercialização da Construsind.</p>
+          <p>O controlador dos dados é o {CONTROLADOR.nome}, CNPJ {CONTROLADOR.cnpj}, com sede na Rua Jeremias da Rocha, nº 100, bairro Santo Antônio, Mossoró/RN, realizador e responsável pela comercialização da Construsind.</p>
           <p>A plataforma do site e do painel é desenvolvida e mantida por um prestador de tecnologia contratado, que trata os dados só para operar o sistema, seguindo as instruções do Sinduscon.</p>
         </Bloco>
 

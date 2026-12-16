@@ -1,4 +1,6 @@
 """PDF da proposta (fpdf2). Quebra de linha automática e texto seguro para a fonte."""
+from datetime import date, timedelta
+
 from fpdf import FPDF
 
 from .util import brl, data_br, doc_fmt, hoje, texto_seguro as T
@@ -130,6 +132,10 @@ def pdf_proposta(p: dict, edicao: dict, meios: dict) -> bytes:
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
 
 
+def para_data(v) -> date:
+    return v if isinstance(v, date) else date.fromisoformat(str(v)[:10])
+
+
 def _data_extenso(d) -> str:
     return f"{d.day} de {MESES[d.month - 1]} de {d.year}"
 
@@ -138,10 +144,12 @@ def _clausula(pdf: _Pdf, titulo: str, texto: str):
     pdf.ln(2)
     pdf.set_font("Helvetica", "B", 10)
     pdf.set_text_color(*MARINHO)
-    pdf.multi_cell(0, 6, T(titulo), new_x="LMARGIN", new_y="NEXT")
+    if titulo:
+        pdf.multi_cell(0, 6, T(titulo), new_x="LMARGIN", new_y="NEXT")
     pdf.set_text_color(20, 26, 51)
     pdf.set_font("Helvetica", "", 9.5)
-    pdf.multi_cell(0, 5.2, T(texto), align="J", new_x="LMARGIN", new_y="NEXT")
+    if texto:
+        pdf.multi_cell(0, 5.2, T(texto), align="J", new_x="LMARGIN", new_y="NEXT")
 
 
 def _assinatura(pdf: _Pdf, x: float, y: float, linha1: str, linha2: str = ""):
@@ -154,66 +162,131 @@ def _assinatura(pdf: _Pdf, x: float, y: float, linha1: str, linha2: str = ""):
         pdf.cell(82, 4.5, T(linha2), align="C")
 
 
+def _num_planta(codigo: str) -> str:
+    """No banco os estandes são A-01..A-54 e B-01..B-36; na planta e no contrato, 01 a 90."""
+    try:
+        bloco, n = codigo.split("-")
+        return f"{int(n) + (54 if bloco.upper() == 'B' else 0):02d}"
+    except ValueError:
+        return codigo
+
+
 def pdf_contrato(p: dict, edicao: dict, meios: dict, parcelas: list[dict], numero: int, versao: int) -> bytes:
-    """MODELO PROVISÓRIO: troque o texto das cláusulas pelo modelo jurídico oficial do Sinduscon Oeste RN."""
-    from .util import brl, data_br, extenso_reais
+    """Modelo oficial do Sinduscon (contrato da Construsind 2026), preenchido com os dados da proposta."""
+    from .util import _ate_mil, brl, data_br, extenso_reais
     ex, c = p["expositor"], p.get("cota") or {}
     rep = ex.get("representante") or {}
     end = ex.get("endereco") or {}
-    endereco = ", ".join(x for x in [end.get("logradouro"), end.get("numero"), end.get("bairro"), end.get("cidade"), end.get("uf"), end.get("cep")] if x)
-    pdf = _Pdf(f"Contrato nº {numero} - versão {versao}")
+    endereco = ", ".join(x for x in [end.get("logradouro"), end.get("numero"), end.get("complemento"), end.get("bairro")] if x)
+    cidade = " - ".join(x for x in [end.get("cidade"), end.get("uf")] if x)
+    pj = ex.get("tipo_pessoa") == "pj"
+    nome_feira = edicao["nome"].upper()
+
+    pdf = _Pdf(f"Contrato nº {numero:03d}/{edicao['ano']} - versão {versao}")
     pdf.alias_nb_pages()
     pdf.add_page()
-    pdf.set_font("Helvetica", "B", 13)
+    pdf.set_font("Helvetica", "B", 12)
     pdf.set_text_color(*MARINHO)
-    pdf.multi_cell(0, 7, T(f"CONTRATO Nº {numero:03d}/{edicao['ano']} DE PARTICIPAÇÃO NA {edicao['nome'].upper()}"), align="C", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", "I", 8)
-    pdf.set_text_color(200, 90, 0)
-    pdf.cell(0, 5, T("Modelo provisório - sujeito à revisão jurídica do Sinduscon Oeste RN"), align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.multi_cell(0, 6.5, T(f"CONTRATO PARTICULAR DE LOCAÇÃO DE ESTANDE DA FEIRA DA CONSTRUÇÃO CIVIL - {nome_feira}"), align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", "", 8)
+    pdf.set_text_color(110, 116, 140)
+    pdf.cell(0, 5, T(f"Contrato nº {numero:03d}/{edicao['ano']} - proposta nº {p.get('numero_exibicao', '')}"), align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.set_text_color(20, 26, 51)
 
-    estandes = ", ".join(e["codigo"] for e in p.get("estandes", [])) or "conforme cota contratada"
-    area = sum(float(e["area_m2"]) for e in p.get("estandes", []))
-    incl = "; ".join(i["texto"] for i in c.get("itens", []) if i.get("incluso"))
-    parc_txt = "\n".join(f"  - {x['descricao']}: {brl(x['valor'])}, vencimento em {data_br(x['vencimento'])}, via {meios.get(x['meio'], x['meio'])}" for x in parcelas)
-
-    _clausula(pdf, "PARTES", (
-        "CONTRATADA: SINDICATO DAS INDÚSTRIAS DA CONSTRUÇÃO CIVIL DE MOSSORÓ (SINDUSCON OESTE RN), realizador da Construsind, inscrito no CNPJ sob o nº 40.772.410/0001-75, "
-        "com sede em ______________________________, Mossoró/RN, neste ato representado na forma de seu estatuto.\n"
-        f"CONTRATANTE: {ex['razao_social']}, inscrita no {'CNPJ' if ex['tipo_pessoa'] == 'pj' else 'CPF'} sob o nº {doc_fmt(ex.get('documento')) or '____________'}, "
-        f"com endereço em {endereco or '______________________________'}"
-        + (f", neste ato representada por {rep.get('nome')}, CPF {rep.get('cpf', '')}, {rep.get('cargo', '')}" if rep.get("nome") else "") + "."))
-    _clausula(pdf, "CLÁUSULA 1ª - DO OBJETO", (
-        f"O presente contrato tem por objeto a participação da CONTRATANTE na {edicao['nome']}, a realizar-se de "
-        f"{data_br(edicao['data_inicio'])} a {data_br(edicao['data_fim'])}, no {edicao.get('local') or ''}, {edicao.get('cidade') or ''}, "
-        f"na cota {c.get('nome', '')} ({'instituição parceira' if c.get('perfil') == 'instituicao' else 'empresa expositora'}), "
-        f"com direito a: {incl or 'itens da cota contratada'}. Estande(s): {estandes}"
-        + (f", com área total de {area:.2f} m²".replace(".", ",") if area else "") + "."))
-    _clausula(pdf, "CLÁUSULA 2ª - DO VALOR E DA FORMA DE PAGAMENTO", (
-        f"Pela participação, a CONTRATANTE pagará o valor total de {brl(p['valor_proposto'])} ({extenso_reais(p['valor_proposto'])}), "
-        f"da seguinte forma: {p.get('resumo_pagamento') or ''}.\n{parc_txt}"))
-    _clausula(pdf, "CLÁUSULA 3ª - DAS OBRIGAÇÕES DA CONTRATADA", (
-        "Disponibilizar o(s) estande(s) e os itens da cota contratada; divulgar a feira e a marca da CONTRATANTE conforme a cota; "
-        "zelar pela organização, limpeza e segurança das áreas comuns durante o evento."))
-    _clausula(pdf, "CLÁUSULA 4ª - DAS OBRIGAÇÕES DA CONTRATANTE", (
-        "Efetuar os pagamentos nas datas acordadas; ocupar o estande nos horários de funcionamento da feira; respeitar o regulamento "
-        "do evento e as normas de segurança; responder por seus produtos, equipe, decoração e por eventuais danos causados ao espaço."))
-    _clausula(pdf, "CLÁUSULA 5ª - DO ATRASO", (
-        "O atraso no pagamento de qualquer parcela sujeitará a CONTRATANTE a multa de 2% (dois por cento) sobre o valor em atraso e "
-        "juros de 1% (um por cento) ao mês, podendo a CONTRATADA suspender a liberação do estande até a regularização."))
-    _clausula(pdf, "CLÁUSULA 6ª - DA DESISTÊNCIA", (
-        "A desistência deverá ser comunicada por escrito. As condições de devolução de valores pagos seguirão o regulamento da "
-        f"{edicao['nome']}."))
-    _clausula(pdf, "CLÁUSULA 7ª - DO FORO", "Fica eleito o foro da Comarca de Mossoró/RN para dirimir quaisquer dúvidas oriundas deste contrato.")
-
-    pdf.ln(4)
+    # Partes
+    if pj:
+        expositor = (f"{ex['razao_social'].upper()}, inscrita no CNPJ sob o nº {doc_fmt(ex.get('documento')) or '____________'}, "
+                     f"estabelecida à {endereco or '______________________________'}, na cidade de {cidade or '____________'}")
+        if rep.get("nome"):
+            expositor += f", por seu representante legal abaixo assinado, {rep['nome'].upper()}" + (f", inscrito no CPF {doc_fmt(rep.get('cpf'))}" if rep.get("cpf") else "")
+    else:
+        expositor = (f"{ex['razao_social'].upper()}, inscrito(a) no CPF sob o nº {doc_fmt(ex.get('documento')) or '____________'}, "
+                     f"residente à {endereco or '______________________________'}, na cidade de {cidade or '____________'}")
+    pdf.ln(3)
     pdf.set_font("Helvetica", "", 9.5)
-    pdf.cell(0, 6, T(f"{edicao.get('cidade') or 'Mossoró/RN'}, {_data_extenso(hoje())}."), new_x="LMARGIN", new_y="NEXT")
-    if pdf.get_y() > 220:
+    pdf.multi_cell(0, 5.2, T(
+        "Instrumento particular de Contrato, que entre si fazem de um lado o SINDICATO DAS INDÚSTRIAS DA CONSTRUÇÃO CIVIL DE MOSSORÓ - SINDUSCON, "
+        "pessoa jurídica de direito privado, inscrita no CNPJ sob o nº 40.772.410/0001-75, com endereço à Rua Jeremias da Rocha, nº 100, "
+        f"bairro Santo Antônio, Mossoró/RN, doravante denominada de ORGANIZADORA e, do outro lado, {expositor}, "
+        "doravante denominado de EXPOSITOR, tem justo e contratado entre si:"), align="J", new_x="LMARGIN", new_y="NEXT")
+
+    # 1. Objeto
+    est = p.get("estandes", [])
+    area = sum(float(e["area_m2"]) for e in est)
+    nums = ", ".join(_num_planta(e["codigo"]) for e in est)
+    d1, d2 = para_data(edicao["data_inicio"]), para_data(edicao["data_fim"])
+    dias = [d1 + timedelta(days=k) for k in range((d2 - d1).days + 1)]
+    periodo = (", ".join(str(d.day) for d in dias[:-1]) + f" e {dias[-1].day}" if len(dias) > 1 else str(d1.day)) + f" de {MESES[d2.month - 1]} de {d2.year}"
+    local = ", ".join(x for x in [edicao.get("local"), edicao.get("cidade")] if x) or "Requinte Buffet, em Mossoró-RN"
+    if est:
+        a = int(area) if area == int(area) else area
+        area_txt = f"{a} m² ({_ate_mil(int(area)).title()} Metros Quadrados)" if a == int(area) else f"{area:.2f} m²".replace(".", ",")
+        obj = f"uma área de {area_txt} representados pelo(s) estande(s) nº {nums}"
+    else:
+        obj = f"a participação na cota {c.get('nome', '')}"
+    extras = [i["texto"] for i in c.get("itens", []) if i.get("incluso") and "estande" not in i["texto"].lower()]
+    texto1 = (f"A ORGANIZADORA cede ao EXPOSITOR acima qualificado, {obj}, para expor seus produtos e serviços na FEIRA DA CONSTRUÇÃO CIVIL - "
+              f"{nome_feira}, que se realizará no período de {periodo}, no {local}.")
+    if extras:
+        texto1 += f" Integram ainda a participação, conforme a cota {c.get('nome', '')}: " + "; ".join(extras) + "."
+    _clausula(pdf, "", "1. " + texto1)
+
+    # 2. Valor e pagamento
+    total = p["valor_proposto"]
+    n = len(parcelas)
+    meios_txt = " e ".join(dict.fromkeys(meios.get(x["meio"], x["meio"]) for x in parcelas)) or "forma combinada"
+    venc = ", ".join(data_br(x["vencimento"]) for x in parcelas)
+    if n <= 1:
+        forma = f"pagamento em parcela única através de {meios_txt}" + (f", com vencimento para {venc}" if venc else "")
+    else:
+        iguais = len({str(x["valor"]) for x in parcelas}) == 1
+        forma = (f"parcelamento em {n} ({_ate_mil(n).upper()}) PARCELAS {'iguais ' if iguais else ''}através de {meios_txt}, com vencimento para {venc}")
+        if not iguais:
+            forma += " (" + "; ".join(f"{x['descricao']}: {brl(x['valor'])}" for x in parcelas) + ")"
+    _clausula(pdf, "", f"2. A ORGANIZADORA receberá pela locação desse(s) estande(s) a importância de {brl(total)} ({extenso_reais(total).upper()}), "
+                          f"utilizando como forma de pagamento, {forma}.")
+
+    _clausula(pdf, "3. DAS OBRIGAÇÕES", "")
+    _clausula(pdf, "3.1. DA ORGANIZADORA:", (
+        "a) Disponibilizar para o EXPOSITOR, durante o período do evento, o estande descrito na cláusula 1, conforme localização específica na planta "
+        "do local e que será montado por empresa contratada pela ORGANIZADORA, na área da exposição da feira, para a promoção dos produtos e/ou serviços do EXPOSITOR.\n"
+        "b) Disponibilizar para o EXPOSITOR, no dia anterior ao início da feira, o espaço do estande para decoração e arrumação, a ser efetuada pelo "
+        "EXPOSITOR, assumindo todos os custos daí decorrentes.\n"
+        "c) Manter o local da feira sob vigilância antes e após o encerramento das atividades do dia, mediante segurança terceirizada.\n"
+        "d) Promover ampla divulgação da feira em mídia local, redes sociais e etc."))
+    _clausula(pdf, "3.2. DO EXPOSITOR:", (
+        "a) Efetuar o pagamento do espaço do estande no prazo e na forma estabelecida neste instrumento de contrato.\n"
+        "b) Cumprir com as orientações repassadas pela ORGANIZADORA durante o evento, acatando-as.\n"
+        "c) Assumir toda e qualquer responsabilidade sobre danos causados por si ou seus prepostos, para outros expositores e para o local do evento, "
+        "incluídos os danos decorrentes de construções efetivadas e ou por equipamentos ou materiais expostos."))
+    _clausula(pdf, "4. DA VIGÊNCIA, CESSÃO E CANCELAMENTO:", (
+        "a) O presente contrato é celebrado em caráter irrevogável, não se admitindo rescisão unilateral pelo EXPOSITOR, razão pela qual sua desistência, "
+        "por qualquer motivo, não implicará na devolução das importâncias pagas, e não encerrará a obrigação de pagamento das parcelas ainda não "
+        "adimplidas, que continuarão devidas à ORGANIZADORA.\n"
+        "b) É vedado ao EXPOSITOR ceder ou transferir, de forma onerosa ou gratuita, os direitos e obrigações decorrentes deste contrato.\n"
+        "c) Na hipótese de a feira, por qualquer motivo, não se realizar, a ORGANIZADORA promoverá a devolução dos valores pagos, sem qualquer reajuste "
+        "e ou incidência de multa, no prazo de 30 (trinta) dias, contados da comunicação do cancelamento do evento."))
+    _clausula(pdf, "5. DAS DISPOSIÇÕES GERAIS:", (
+        "a) Todas as cláusulas deste contrato somente poderão ser alteradas por aditivo contratual.\n"
+        "b) É proibida a apresentação de bandas nos estandes locados.\n"
+        "c) É permitida ao EXPOSITOR a utilização de som ambiente desde que a prática não venha a prejudicar os demais, ou o som ambiente central da ORGANIZADORA.\n"
+        "d) É vedada pelo EXPOSITOR a divulgação de produtos e ou serviços de terceiros, que não estejam participando do evento na condição de expositores.\n"
+        "e) Logomarcas, placas e qualquer material alusivo do EXPOSITOR não podem ultrapassar as dimensões do estande.\n"
+        "f) Será de responsabilidade única do EXPOSITOR, o ressarcimento de qualquer dano que venha a causar ao público, no local do evento devido à "
+        "construção do estande, material em exposição ou demonstração de máquinas e equipamentos.\n"
+        "g) É expressamente proibida a utilização de motores de combustão, bem como a utilização de produtos inflamáveis, dentro do local da feira."))
+    _clausula(pdf, "6. DO FORO:", "As partes de comum acordo elegem para dirimir quaisquer litígios decorrentes deste contrato, o foro da comarca de Mossoró-RN.")
+
+    pdf.ln(2)
+    pdf.set_font("Helvetica", "", 9.5)
+    pdf.multi_cell(0, 5.2, T("E por assim estarem justos e contratados, assinam as partes, o presente instrumento em duas vias de igual teor."), align="J", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(2)
+    pdf.cell(0, 6, T(f"Mossoró-RN, {_data_extenso(hoje())}."), new_x="LMARGIN", new_y="NEXT")
+    if pdf.get_y() > 215:
         pdf.add_page()
     y = pdf.get_y() + 18
-    _assinatura(pdf, 16, y, "SINDUSCON OESTE RN", "CONTRATADA")
-    _assinatura(pdf, 112, y, ex["razao_social"][:45], (rep.get("nome") or "CONTRATANTE")[:45])
+    _assinatura(pdf, 16, y, "SINDUSCON - CNPJ 40.772.410/0001-75", "ORGANIZADORA")
+    _assinatura(pdf, 112, y, ex["razao_social"].upper()[:45], f"EXPOSITOR - {'CNPJ' if pj else 'CPF'} {doc_fmt(ex.get('documento'))}"[:48])
     y += 26
     _assinatura(pdf, 16, y, "Testemunha 1", "Nome / CPF")
     _assinatura(pdf, 112, y, "Testemunha 2", "Nome / CPF")
