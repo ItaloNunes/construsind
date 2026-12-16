@@ -9,48 +9,51 @@ export default function Programacao() {
   return (
     <section id="programacao" className="bg-creme text-tinta">
       <div className="mx-auto max-w-conteudo px-5 py-24 sm:px-8 md:py-32">
-        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+        <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
             <Revelar><Rotulo>Programação · 18, 19 e 20 de março de 2027</Rotulo></Revelar>
-            <TituloMascara texto={'18, 19 e 20 de março.\nVeja o que tem em cada dia.'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em] text-marinho" />
-            <div className="mt-10 grid grid-cols-3 gap-3" role="tablist" aria-label="Dias da feira">
-              {PROGRAMACAO.map((d, i) => {
-                const on = i === dia;
-                return (
-                  <button
-                    key={d.dia} role="tab" aria-selected={on} onClick={() => setDia(i)}
-                    className={`relative overflow-hidden rounded-2xl p-4 text-left transition-colors duration-500 sm:p-5 ${on ? 'text-white' : 'bg-white text-marinho ring-1 ring-marinho/10 hover:ring-marinho/25'}`}
-                  >
-                    {on && <motion.span layoutId="dia-on" className="absolute inset-0 bg-marinho" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
-                    <span className="relative block font-display text-5xl font-semibold leading-none sm:text-6xl">{d.dia}</span>
-                    <span className={`relative mt-2 block text-sm ${on ? 'text-white/70' : 'text-tinta/60'}`}>{d.semana}</span>
-                    <span className={`relative block text-xs ${on ? 'text-laranja-400' : 'text-tinta/40'}`}>março</span>
-                    <span className={`relative mt-3 block text-[13px] font-semibold leading-snug ${on ? 'text-white' : 'text-marinho'}`}>{d.destaque}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <TituloMascara texto={'Veja o que tem\nem cada dia.'} className="mt-5 font-display text-[clamp(34px,4.2vw,52px)] font-semibold leading-[1.04] tracking-[-0.02em] text-marinho" />
           </div>
+          <Revelar atraso={0.1}><p className="max-w-sm text-tinta/65 lg:pb-2 lg:text-right">Requinte Buffet, Mossoró/RN. Escolha o dia para ver os horários.</p></Revelar>
+        </div>
 
-          <div className="min-h-[300px]">
-            <AnimatePresence mode="wait">
-              <motion.ol key={dia} initial="o" animate="v" exit="s" variants={{ o: {}, v: { transition: { staggerChildren: 0.08 } }, s: { opacity: 0, transition: { duration: 0.2 } } }} className="divide-y divide-marinho/10 border-y border-marinho/10">
-                {atual.itens.map((a) => (
-                  <motion.li key={a.titulo} variants={{ o: { opacity: 0, x: 24 }, v: { opacity: 1, x: 0, transition: { duration: 0.6, ease: EASE } } }} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 py-7 sm:gap-x-10">
-                    <span className="whitespace-nowrap font-display text-3xl font-semibold tabular-nums text-laranja-600 sm:text-4xl">{a.inicio}</span>
-                    <div>
-                      <p className="font-display text-2xl font-semibold text-marinho sm:text-[28px]">{a.titulo}</p>
-                      <p className="mt-1 text-[15px] text-tinta/60">
-                        até {a.fim}{a.local ? ` · ${a.local}` : ''}
-                        {a.nota && <span className="ml-2 rounded-full bg-laranja/10 px-2.5 py-0.5 text-xs font-semibold text-laranja-600">{a.nota}</span>}
-                      </p>
-                    </div>
-                  </motion.li>
-                ))}
-              </motion.ol>
-            </AnimatePresence>
-            <p className="mt-4 text-sm text-tinta/50">{atual.data} de 2027 · horário de Brasília</p>
-          </div>
+        <div className="mt-10 grid grid-cols-3 gap-3 lg:gap-4" role="tablist" aria-label="Dias da feira">
+          {PROGRAMACAO.map((d, i) => {
+            const on = i === dia;
+            return (
+              <button
+                key={d.dia} role="tab" aria-selected={on} onClick={() => setDia(i)}
+                className={`relative overflow-hidden rounded-2xl p-4 text-left transition-colors duration-500 sm:p-5 lg:flex lg:items-center lg:gap-5 lg:px-6 ${on ? 'text-white' : 'bg-white text-marinho ring-1 ring-marinho/10 hover:ring-marinho/30'}`}
+              >
+                {on && <motion.span layoutId="dia-on" className="absolute inset-0 bg-marinho" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
+                <span className="relative block font-display text-5xl font-semibold leading-none sm:text-6xl">{d.dia}</span>
+                <span className="relative block">
+                  <span className={`mt-2 block text-sm lg:mt-0 ${on ? 'text-white/70' : 'text-tinta/60'}`}><span className="sm:hidden">{d.curto}</span><span className="hidden sm:inline">{d.semana}</span> <span className={`hidden lg:inline ${on ? 'text-laranja-400' : 'text-tinta/40'}`}>· março</span></span>
+                  <span className={`mt-1.5 block text-[13px] font-semibold leading-snug lg:text-[15px] ${on ? 'text-white' : 'text-marinho'}`}>{d.destaque}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 rounded-3xl bg-white p-2 ring-1 ring-marinho/10 sm:p-3 lg:mt-5">
+          <AnimatePresence mode="wait">
+            <motion.ol key={dia} initial="o" animate="v" exit="s" variants={{ o: {}, v: { transition: { staggerChildren: 0.06 } }, s: { opacity: 0, transition: { duration: 0.15 } } }} className="grid gap-1 md:grid-cols-2">
+              {atual.itens.map((a) => (
+                <motion.li key={a.titulo} variants={{ o: { opacity: 0, y: 12 }, v: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } } }} className="flex gap-5 rounded-2xl px-4 py-5 sm:px-6">
+                  <span className="w-[72px] flex-none font-display text-2xl font-semibold tabular-nums text-laranja-600 sm:text-[28px]">{a.inicio}</span>
+                  <div className="min-w-0">
+                    <p className="font-display text-xl font-semibold leading-snug text-marinho sm:text-[22px]">{a.titulo}</p>
+                    <p className="mt-1 text-[15px] text-tinta/60">
+                      até {a.fim}{a.local ? ` · ${a.local}` : ''}
+                      {a.nota && <span className="ml-2 inline-block rounded-full bg-laranja/10 px-2.5 py-0.5 text-xs font-semibold text-laranja-600">{a.nota}</span>}
+                    </p>
+                  </div>
+                </motion.li>
+              ))}
+            </motion.ol>
+          </AnimatePresence>
+          <p className="px-4 pb-3 pt-1 text-sm text-tinta/45 sm:px-6">{atual.semana}, {atual.data} de 2027 · horário de Brasília</p>
         </div>
 
         <Revelar atraso={0.1}>
