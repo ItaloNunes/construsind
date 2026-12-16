@@ -274,3 +274,14 @@ def test_contato_whatsapp_vira_lead(cli, db):
     lead = db.tabelas["leads"][-1]
     assert lead["nome"] == "Carla Dias" and lead["empresa"] == "Não informada"
     assert lead["mensagem"].startswith("[WhatsApp]") and "associado" in lead["mensagem"]
+
+
+def test_marcar_se_conversou_no_whatsapp(cli, db, entrar):
+    cli.post("/publico/whatsapp", json={"nome": "Davi Lima", "telefone": "(84) 99876-5432", "origem": "rodape", "tempo_ms": 3000})
+    lead = db.tabelas["leads"][-1]
+    assert lead["status"] == "novo"
+    r = cli.patch(f"/leads/{lead['id']}", headers=entrar("admin"), json={"whatsapp_conversou": True})
+    assert r.status_code == 200, r.text
+    assert lead["whatsapp_conversou"] is True and lead["status"] == "em_contato"
+    cli.patch(f"/leads/{lead['id']}", headers=entrar("admin"), json={"whatsapp_conversou": False})
+    assert lead["whatsapp_conversou"] is False

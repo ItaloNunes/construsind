@@ -137,6 +137,7 @@ def listar_leads(status: str | None = None, u=Depends(usuario_atual), db=Depends
 class LeadUpd(BaseModel):
     status: str | None = None
     corretor_id: str | None = None
+    whatsapp_conversou: bool | None = None
 
 
 @router.post("/leads/{lid}/assumir")
@@ -196,6 +197,8 @@ def editar_lead(lid: str, body: LeadUpd, u=Depends(usuario_atual), db=Depends(ge
         raise HTTPException(422, "Situação inválida.")
     if "corretor_id" in upd and u["papel"] == "corretor":
         raise HTTPException(403, "Só o admin redistribui contatos.")
+    if "whatsapp_conversou" in upd and upd["whatsapp_conversou"] and lead.get("status") == "novo" and "status" not in upd:
+        upd["status"] = "em_contato"   # falou no WhatsApp: já está em contato
     db.table("leads").update(upd).eq("id", lid).execute()
     registrar(db, u, "editar", "leads", lid, f"Atualizou o contato de {lead['empresa']}", {"alteracoes": diferencas(lead, {**lead, **upd}, list(upd))})
     return {"ok": True}

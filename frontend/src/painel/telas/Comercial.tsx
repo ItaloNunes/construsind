@@ -69,12 +69,13 @@ export function VisaoGeral() {
 // ------------------------------------------------------------ contatos (leads)
 const MARCA_PLANTA = '[Reserva pela planta]';
 const MARCA_WHATS = '[WhatsApp]';
+const viaWhats = (l: any) => /^\[(WhatsApp|Reserva pela planta)\]/.test(l.mensagem || '');
 
 export function Contatos() {
   const { usuario } = useSessao();
   const aviso = useAviso();
   const [filtro, setFiltro] = useState('');
-  const [origem, setOrigem] = useState<'' | 'planta' | 'whats'>('');
+  const [origem, setOrigem] = useState<'' | 'planta' | 'whats' | 'conferir'>('');
   const { dados, erro, carregando, recarregar } = useDados<any[]>(`/leads${filtro ? `?status=${filtro}` : ''}`, [filtro]);
   const [converter, setConverter] = useState<any>(null);
   const acao = async (fn: () => Promise<unknown>, ok: string) => { try { await fn(); aviso(ok); recarregar(); } catch (e: any) { aviso(e.message, 'erro'); } };
@@ -82,7 +83,7 @@ export function Contatos() {
     <>
       <Titulo sub="Quem pediu contato ou reserva pela landing page." acoes={ehAdmin(usuario) && <Botao variante="secundario" title="Política de privacidade: contatos que não viraram expositor são apagados 12 meses depois" onClick={() => { if (window.confirm('Apagar os dados pessoais dos contatos com mais de 12 meses que não viraram expositor? Isso não pode ser desfeito.')) api<any>('/leads/anonimizar-antigos', { corpo: {} }).then((r) => { aviso(r.quantidade ? `${r.quantidade} contato(s) antigo(s) apagado(s).` : 'Nenhum contato com mais de 12 meses para apagar.'); recarregar(); }).catch((e) => aviso(e.message, 'erro')); }}>Limpar contatos antigos (LGPD)</Botao>}>Contatos do site</Titulo>
       <div className="mb-4 flex flex-wrap gap-2">
-        {([['planta', 'Reservas pela planta'], ['whats', 'Botão do WhatsApp']] as const).map(([k, t]) => <button key={k} onClick={() => setOrigem((v) => (v === k ? '' : k))} className={`rounded-full px-4 py-2 text-sm font-semibold ${origem === k ? 'bg-[#25D366] text-white' : 'bg-white text-[#128C4A] ring-1 ring-[#25D366]/40'}`}>{t}</button>)}
+        {([['planta', 'Reservas pela planta'], ['whats', 'Botão do WhatsApp'], ['conferir', 'WhatsApp a conferir']] as const).map(([k, t]) => <button key={k} onClick={() => setOrigem((v) => (v === k ? '' : k))} className={`rounded-full px-4 py-2 text-sm font-semibold ${origem === k ? 'bg-[#25D366] text-white' : 'bg-white text-[#128C4A] ring-1 ring-[#25D366]/40'}`}>{t}</button>)}
         {[['', 'Todos'], ['novo', 'Novos'], ['em_contato', 'Em contato'], ['convertido', 'Viraram expositor'], ['descartado', 'Descartados']].map(([v, t]) => (
           <button key={v} onClick={() => setFiltro(v)} className={`rounded-full px-4 py-2 text-sm ${filtro === v ? 'bg-marinho text-white' : 'bg-white ring-1 ring-marinho/10'}`}>{t}</button>
         ))}
@@ -90,12 +91,23 @@ export function Contatos() {
       <Erro msg={erro} />
       {carregando && !dados ? <Carregando /> : !dados?.length ? <Vazio>Nenhum contato por aqui.</Vazio> : (
         <div className="grid gap-3">
-          {dados.filter((l) => !origem || (l.mensagem || '').startsWith(origem === 'planta' ? MARCA_PLANTA : MARCA_WHATS)).map((l) => (
+          {dados.filter((l) => !origem || (origem === 'conferir' ? viaWhats(l) && l.whatsapp_conversou == null : (l.mensagem || '').startsWith(origem === 'planta' ? MARCA_PLANTA : MARCA_WHATS))).map((l) => (
             <Cartao key={l.id} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
               <div>
                 <div className="flex flex-wrap items-center gap-2"><strong className="font-display text-lg text-marinho">{l.empresa === 'Não informada' ? l.nome : l.empresa}</strong><Selo s={l.status} />{(l.mensagem || '').startsWith(MARCA_PLANTA) && <span className="rounded-full bg-[#25D366]/15 px-2.5 py-0.5 text-xs font-semibold text-[#128C4A]">Reserva pela planta · WhatsApp</span>}{(l.mensagem || '').startsWith(MARCA_WHATS) && <span className="rounded-full bg-[#25D366]/15 px-2.5 py-0.5 text-xs font-semibold text-[#128C4A]">Botão do WhatsApp</span>}<span className="rounded-full bg-creme px-2.5 py-0.5 text-xs">{l.perfil === 'instituicao' ? 'Instituição' : 'Expositor'} · cota {l.cota_interesse === 'indefinida' ? 'a definir' : l.cota_interesse}</span></div>
                 <p className="mt-1 text-[15px]">{l.nome} · {l.mascarado ? <span title="Assuma o contato para ver os dados completos">{l.telefone || 'sem telefone'}{l.email ? ` · ${l.email}` : ''} · <em className="not-italic text-tinta/45">dados completos ao assumir</em></span> : l.telefone ? <a className="text-marinho underline" href={`https://wa.me/55${l.telefone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">{l.telefone}</a> : 'sem telefone'}{!l.mascarado && l.email ? ` · ${l.email}` : ''}</p>
                 {l.mensagem && <p className="mt-1 text-sm text-tinta/60">“{l.mensagem.replace(MARCA_PLANTA, '').replace(MARCA_WHATS, '').trim()}”</p>}
+                {viaWhats(l) && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                    <span className="text-tinta/60">Chegou mensagem no WhatsApp?</span>
+                    {[[true, 'Sim, conversou'], [false, 'Não chegou']].map(([v, t]) => (
+                      <button key={String(v)} type="button" disabled={l.mascarado}
+                        onClick={() => acao(() => api(`/leads/${l.id}`, { metodo: 'PATCH', corpo: { whatsapp_conversou: v } }), v ? 'Marcado: conversou no WhatsApp.' : 'Marcado: não chegou mensagem.')}
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition disabled:opacity-40 ${l.whatsapp_conversou === v ? (v ? 'bg-[#25D366] text-white ring-[#25D366]' : 'bg-red-600 text-white ring-red-600') : 'bg-white text-tinta/70 ring-marinho/15 hover:ring-marinho/40'}`}>{t as string}</button>
+                    ))}
+                    {l.whatsapp_conversou == null && <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">a conferir</span>}
+                  </div>
+                )}
                 <p className="mt-1 text-xs text-tinta/45">{dataHoraBr(l.criado_em)} · protocolo {l.protocolo}{l.corretor_nome ? ` · com ${l.corretor_nome}` : ''}</p>
               </div>
               {podeEditar(usuario) && (
