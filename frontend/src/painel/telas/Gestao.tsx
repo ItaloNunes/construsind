@@ -124,7 +124,7 @@ export function Usuarios() {
   };
   return (
     <>
-      <Titulo sub="Senha inicial é o telefone; no primeiro acesso a pessoa cria a própria." acoes={<Botao variante="laranja" onClick={() => setNovo(true)}>Novo acesso</Botao>}>Usuários</Titulo>
+      <Titulo sub="A senha inicial é a definida no cadastro (ou o celular). No primeiro acesso a pessoa cria a própria." acoes={<Botao variante="laranja" onClick={() => setNovo(true)}>Novo acesso</Botao>}>Usuários</Titulo>
       <Erro msg={erro} />
       {carregando && !dados ? <Carregando /> : (
         <Tabela cab={['Nome', 'Login', 'Papel', 'Último acesso', 'Situação', '']}>
