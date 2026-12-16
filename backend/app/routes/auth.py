@@ -82,6 +82,7 @@ class CadastroIn(BaseModel):
     agencia: str = ""
     conta: str = ""
     pix: str = ""
+    aceite_sigilo: bool = False
 
 
 @router.post("/auth/completar-cadastro")
@@ -93,10 +94,12 @@ def completar(body: CadastroIn, u=Depends(usuario_atual), db=Depends(get_db)):
         raise HTTPException(422, "Informe o celular com DDD.")
     if not body.pix.strip() and not (body.banco.strip() and body.conta.strip()):
         raise HTTPException(422, "Informe a chave PIX ou banco e conta para receber a comissão.")
-    upd = {k: v.strip() for k, v in body.model_dump().items()}
+    if not body.aceite_sigilo:
+        raise HTTPException(422, "Para usar o painel, aceite o termo de sigilo dos dados.")
+    upd = {k: v.strip() for k, v in body.model_dump(exclude={"aceite_sigilo"}).items()}
     upd["cpf_cnpj"] = doc
     db.table("usuarios").update(upd).eq("id", u["id"]).execute()
-    registrar(db, u, "editar", "usuarios", u["id"], f"{u['nome']} completou o cadastro")
+    registrar(db, u, "editar", "usuarios", u["id"], f"{u['nome']} completou o cadastro e aceitou o termo de sigilo dos dados (LGPD)")
     return {"ok": True}
 
 

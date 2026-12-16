@@ -103,6 +103,18 @@ def redefinir_senha(uid: str, u=Depends(exigir("admin")), db=Depends(get_db)):
 
 
 # ---------------------------------------------------------------- leads
+def _mascarar(t: str) -> str:
+    d = "".join(c for c in (t or "") if c.isdigit())
+    return f"({d[:2]}) •••••-{d[-2:]}" if len(d) >= 6 else ""
+
+
+def _mascarar_email(e: str) -> str:
+    if "@" not in (e or ""):
+        return ""
+    nome, dom = e.split("@", 1)
+    return f"{nome[:1]}•••@{dom}"
+
+
 @router.get("/leads")
 def listar_leads(status: str | None = None, u=Depends(usuario_atual), db=Depends(get_db)):
     q = db.table("leads").select("*").order("criado_em", desc=True)
@@ -111,6 +123,11 @@ def listar_leads(status: str | None = None, u=Depends(usuario_atual), db=Depends
     rows = q.execute().data
     if u["papel"] == "corretor":
         rows = [r for r in rows if r.get("corretor_id") in (None, u["id"])]
+        for r in rows:  # LGPD (minimização): contato livre aparece mascarado até o corretor assumir
+            if not r.get("corretor_id"):
+                r["telefone"] = _mascarar(r.get("telefone", ""))
+                r["email"] = _mascarar_email(r.get("email", ""))
+                r["mascarado"] = True
     nomes = {k: v["nome"] for k, v in mapa(db, "usuarios", [r.get("corretor_id") for r in rows]).items()}
     for r in rows:
         r["corretor_nome"] = nomes.get(r.get("corretor_id"))
@@ -241,6 +258,25 @@ def ver_expositor(eid: str, u=Depends(usuario_atual), db=Depends(get_db)):
     ex["propostas"] = db.table("propostas").select("*").eq("expositor_id", eid).order("criado_em", desc=True).execute().data
     ex["acesso_portal"] = bool(db.table("expositor_acessos").select("*").eq("expositor_id", eid).limit(1).execute().data)
     return ex
+
+
+@router.post("/expositores/{eid}/anonimizar")
+def anonimizar_expositor(eid: str, u=Depends(exigir("admin")), db=Depends(get_db)):
+    """Pedido do titular. Quem tem proposta ou contrato fica guardado pelo prazo legal (fiscal e civil)."""
+    ex = um(db, "expositores", eid, "Expositor não encontrado.")
+    if db.table("propostas").select("id").eq("expositor_id", eid).limit(1).execute().data:
+        raise HTTPException(409, "Este expositor tem proposta ou contrato: os dados precisam ficar guardados pelo prazo legal.")
+    db.table("expositores").update({"razao_social": "Dados apagados (LGPD)", "nome_fantasia": "", "documento": "", "contato_nome": "",
+                                    "contato_cargo": "", "telefone": "", "email": "", "endereco": {}, "representante": {},
+                                    "observacoes": ""}).eq("id", eid).execute()
+    db.table("expositor_acessos").delete().eq("expositor_id", eid).execute()
+    try:
+        db.table("logs_auditoria").update({"descricao": "Expositor (dados pessoais apagados - LGPD)", "detalhes": {}}) \
+            .eq("entidade", "expositores").eq("entidade_id", eid).execute()
+    except Exception:
+        pass
+    registrar(db, u, "editar", "expositores", eid, "Apagou os dados de um expositor sem proposta (LGPD)")
+    return {"ok": True}
 
 
 @router.post("/expositores")

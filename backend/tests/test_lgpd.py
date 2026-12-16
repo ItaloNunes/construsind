@@ -35,3 +35,9 @@ def test_anonimizar_antigos(monkeypatch):
     assert db.dados["leads"][0]["nome"] == "Dados apagados (LGPD)" and db.dados["leads"][0]["telefone"] == ""
     assert db.dados["leads"][1]["nome"] == "Bia" and db.dados["leads"][2]["nome"] == "Cid"
     assert "Ana" not in db.dados["logs_auditoria"][0]["descricao"]
+
+
+def test_mascaras():
+    assert cadastros._mascarar("(84) 99876-5432") == "(84) •••••-32"
+    assert cadastros._mascarar_email("joao@empresa.com") == "j•••@empresa.com"
+    assert cadastros._mascarar("") == "" and cadastros._mascarar_email("") == ""

@@ -75,6 +75,7 @@ export default function Portal() {
             ))}
           </>
         )}
+        <p className="mt-10 text-center text-xs text-tinta/45">Seus dados são tratados pelo Sinduscon Oeste RN conforme a <a href="/privacidade" target="_blank" className="underline">política de privacidade</a>.</p>
       </main>
     </div>
   );

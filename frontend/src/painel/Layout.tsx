@@ -57,7 +57,7 @@ export default function Layout() {
     <div className="border-t border-white/10 pt-4">
       <p className="truncate text-sm font-medium text-white">{usuario.nome}</p>
       <p className="text-xs text-white/50">{NOMES[usuario.papel]}</p>
-      <button onClick={sair} className="mt-3 text-sm text-laranja-400 hover:underline">Sair</button>
+      <div className="mt-3 flex items-center gap-4"><button onClick={sair} className="text-sm text-laranja-400 hover:underline">Sair</button><a href="/privacidade" target="_blank" className="text-xs text-white/40 hover:underline">Privacidade</a></div>
     </div>
   );
 

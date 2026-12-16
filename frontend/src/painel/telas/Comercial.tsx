@@ -93,7 +93,7 @@ export function Contatos() {
             <Cartao key={l.id} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
               <div>
                 <div className="flex flex-wrap items-center gap-2"><strong className="font-display text-lg text-marinho">{l.empresa === 'Não informada' ? l.nome : l.empresa}</strong><Selo s={l.status} />{(l.mensagem || '').startsWith(MARCA_PLANTA) && <span className="rounded-full bg-[#25D366]/15 px-2.5 py-0.5 text-xs font-semibold text-[#128C4A]">Reserva pela planta · WhatsApp</span>}<span className="rounded-full bg-creme px-2.5 py-0.5 text-xs">{l.perfil === 'instituicao' ? 'Instituição' : 'Expositor'} · cota {l.cota_interesse === 'indefinida' ? 'a definir' : l.cota_interesse}</span></div>
-                <p className="mt-1 text-[15px]">{l.nome} · {l.telefone ? <a className="text-marinho underline" href={`https://wa.me/55${l.telefone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">{l.telefone}</a> : 'sem telefone'}{l.email ? ` · ${l.email}` : ''}</p>
+                <p className="mt-1 text-[15px]">{l.nome} · {l.mascarado ? <span title="Assuma o contato para ver os dados completos">{l.telefone || 'sem telefone'}{l.email ? ` · ${l.email}` : ''} · <em className="not-italic text-tinta/45">dados completos ao assumir</em></span> : l.telefone ? <a className="text-marinho underline" href={`https://wa.me/55${l.telefone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">{l.telefone}</a> : 'sem telefone'}{!l.mascarado && l.email ? ` · ${l.email}` : ''}</p>
                 {l.mensagem && <p className="mt-1 text-sm text-tinta/60">“{l.mensagem.replace(MARCA_PLANTA, '').trim()}”</p>}
                 <p className="mt-1 text-xs text-tinta/45">{dataHoraBr(l.criado_em)} · protocolo {l.protocolo}{l.corretor_nome ? ` · com ${l.corretor_nome}` : ''}</p>
               </div>
@@ -240,6 +240,7 @@ export function Expositores() {
             </div>
             <div className="flex flex-wrap justify-end gap-2">
               {ehAdmin(usuario) && <Botao variante="secundario" onClick={portal}>{det.dados.acesso_portal ? 'Gerar nova senha do portal' : 'Criar acesso ao portal'}</Botao>}
+              {ehAdmin(usuario) && !det.dados.propostas?.length && det.dados.razao_social !== 'Dados apagados (LGPD)' && <Botao variante="fantasma" className="text-red-700" title="Só para expositor sem proposta. Com proposta ou contrato, os dados ficam pelo prazo legal." onClick={() => { if (window.confirm('Apagar os dados deste expositor? Isso não pode ser desfeito.')) api(`/expositores/${det.dados.id}/anonimizar`, { corpo: {} }).then(() => { aviso('Dados do expositor apagados.'); setVer(null); recarregar(); }).catch((e) => aviso(e.message, 'erro')); }}>Apagar dados (LGPD)</Botao>}
               {podeEditar(usuario) && <Botao variante="secundario" onClick={() => setForm({ ini: det.dados, id: det.dados.id })}>Editar</Botao>}
               {podeEditar(usuario) && <Botao variante="laranja" onClick={() => nav(`/painel/propostas/nova?expositor=${det.dados.id}`)}>Nova proposta</Botao>}
             </div>

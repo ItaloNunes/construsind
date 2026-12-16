@@ -34,7 +34,7 @@ def test_login_bloqueio_e_troca_obrigatoria(cli, db, entrar):
     hp = entrar("pedro", "NovaSenha9")
     r = cli.get("/expositores", headers=hp)
     assert r.status_code == 428 and "cadastro" in r.json()["detail"]
-    assert cli.post("/auth/completar-cadastro", headers=hp, json={"nome": "Pedro Alves", "cpf_cnpj": "529.982.247-25", "telefone": "84987654321", "pix": "pedro@pix"}).status_code == 200
+    assert cli.post("/auth/completar-cadastro", headers=hp, json={"nome": "Pedro Alves", "cpf_cnpj": "529.982.247-25", "telefone": "84987654321", "pix": "pedro@pix", "aceite_sigilo": True}).status_code == 200
     assert cli.get("/expositores", headers=hp).status_code == 200
 
 

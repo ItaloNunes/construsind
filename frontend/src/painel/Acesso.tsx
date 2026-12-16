@@ -78,6 +78,7 @@ export function PrimeiroAcesso() {
   const [atual, setAtual] = useState('');
   const [nova, setNova] = useState('');
   const [conf, setConf] = useState('');
+  const [sigilo, setSigilo] = useState(false);
   const [cad, setCad] = useState({ nome: usuario?.nome || '', cpf_cnpj: usuario?.cpf_cnpj || '', telefone: usuario?.telefone || '', email: usuario?.email || '', pix: usuario?.pix || '', banco: usuario?.banco || '', agencia: usuario?.agencia || '', conta: usuario?.conta || '' });
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -93,7 +94,7 @@ export function PrimeiroAcesso() {
   };
   const enviarCadastro = async (e: FormEvent) => {
     e.preventDefault(); setErro(''); setEnviando(true);
-    try { await api('/auth/completar-cadastro', { corpo: cad }); await atualizar(); } catch (er: any) { setErro(er.message); } finally { setEnviando(false); }
+    try { await api('/auth/completar-cadastro', { corpo: { ...cad, aceite_sigilo: sigilo } }); await atualizar(); } catch (er: any) { setErro(er.message); } finally { setEnviando(false); }
   };
   const c = (k: keyof typeof cad) => ({ value: cad[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setCad({ ...cad, [k]: e.target.value }) });
 
@@ -123,6 +124,10 @@ export function PrimeiroAcesso() {
           <Campo rotulo="Agência"><input className={entrada} {...c('agencia')} /></Campo>
           <Campo rotulo="Conta"><input className={entrada} {...c('conta')} /></Campo>
         </div>
+        <label className="flex items-start gap-3 rounded-xl bg-creme/70 p-3 text-sm leading-snug text-tinta/80">
+          <input type="checkbox" required className="mt-0.5 h-4 w-4 flex-none accent-laranja" checked={sigilo} onChange={(e) => setSigilo(e.target.checked)} />
+          <span>Concordo em usar os dados de contatos e expositores só para o trabalho da Construsind, não copiar nem repassar para terceiros e seguir a <a href="/privacidade" target="_blank" className="font-semibold underline">política de privacidade</a>.</span>
+        </label>
         <Erro msg={erro} />
         <Botao className="w-full" variante="laranja" disabled={enviando}>Salvar e entrar</Botao>
       </form>
