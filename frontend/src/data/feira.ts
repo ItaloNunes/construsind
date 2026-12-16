@@ -70,23 +70,23 @@ export const PLANTA_FATOS = [
 ];
 
 export type Atividade = { inicio: string; fim: string; titulo: string; nota?: string; local?: string };
-export const PROGRAMACAO: { dia: string; semana: string; data: string; itens: Atividade[] }[] = [
+export const PROGRAMACAO: { dia: string; semana: string; curto: string; data: string; destaque: string; itens: Atividade[] }[] = [
   {
-    dia: '18', semana: 'Quinta-feira', data: '18 de março',
+    dia: '18', semana: 'Quinta-feira', curto: 'Qui', data: '18 de março', destaque: 'Abertura oficial e mesa redonda',
     itens: [
       { inicio: '17:00', fim: '18:45', titulo: 'Mesa redonda', nota: 'Novidade 2027', local: 'Arena científica' },
       { inicio: '19:00', fim: '20:00', titulo: 'Cerimônia de abertura do evento', local: 'Palco principal' },
     ],
   },
   {
-    dia: '19', semana: 'Sexta-feira', data: '19 de março',
+    dia: '19', semana: 'Sexta-feira', curto: 'Sex', data: '19 de março', destaque: 'Rodada de Negócios e SEMPAT',
     itens: [
       { inicio: '14:00', fim: '18:00', titulo: 'Rodada de Negócios', local: 'Salas de negócios' },
       { inicio: '18:30', fim: '22:00', titulo: 'SEMPAT 2027', nota: 'Palestras e minicursos', local: 'Arena científica' },
     ],
   },
   {
-    dia: '20', semana: 'Sábado', data: '20 de março',
+    dia: '20', semana: 'Sábado', curto: 'Sáb', data: '20 de março', destaque: 'Arena Científica e encerramento',
     itens: [{ inicio: '16:00', fim: '22:00', titulo: 'Arena Científica', local: 'Piso superior' }],
   },
 ];
@@ -194,10 +194,8 @@ export const GALERIA = [
 ];
 
 export const RENDERS = [
-  { src: '3d-externa', titulo: 'A feira vista de cima', legenda: 'Área externa na Rua Dracon de Albuquerque: duas entradas, Arena Inovação, casa steel frame e máquinas.', inteira: true },
+  { src: '3d-externa', titulo: 'A feira vista de cima', legenda: 'Entrada pela Rua Dracon de Albuquerque: duas entradas, Arena Inovação, casa steel frame e expositores ao ar livre.', inteira: true },
   { src: '3d-fachada', titulo: 'Chegada', legenda: 'Entrada principal do Requinte Buffet com a marca Construsind e FIERN.' },
-  { src: '3d-rua', titulo: 'Rua Dracon de Albuquerque', legenda: 'A rua vira área de exposição: máquinas e equipamentos ao ar livre, ao lado da entrada.' },
-  { src: '3d-maquinas', titulo: 'Máquinas na rua', legenda: 'Vista de cima da área externa, com espaço para equipamentos de grande porte.' },
   { src: '3d-hall', titulo: 'Hall de recepção', legenda: 'Credenciamento e boas-vindas, com acesso direto ao pavilhão.' },
   { src: '3d-mezanino', titulo: 'Pavilhão de estandes', legenda: 'Os corredores de estandes vistos do mezanino.' },
   { src: '3d-pavilhao', titulo: 'Vista aérea do pavilhão', legenda: 'Os 90 estandes organizados em um único percurso.' },

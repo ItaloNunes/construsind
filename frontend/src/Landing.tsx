@@ -1,3 +1,4 @@
+import WhatsFlutuante from './components/WhatsFlutuante';
 import { motion, MotionConfig, useScroll, useSpring } from 'framer-motion';
 import { useState } from 'react';
 import Abertura from './components/Abertura';
@@ -32,6 +33,7 @@ export default function Landing() {
       <main>
         <Hero key={`hero-${rodada}`} />
         <Faixa />
+        <Programacao />
         <Historia />
         <Crescimento />
         <Tamanho2026 />
@@ -39,7 +41,6 @@ export default function Landing() {
         <Rodada />
         <Dimensoes />
         <Planta />
-        <Programacao />
         <Ciencia />
         <Cotas onEscolher={escolher} />
         <Amplificacao />
@@ -48,6 +49,7 @@ export default function Landing() {
         <Contato escolha={escolha} />
       </main>
       <Rodape />
+      <WhatsFlutuante />
     </MotionConfig>
   );
 }

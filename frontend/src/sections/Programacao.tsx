@@ -11,8 +11,8 @@ export default function Programacao() {
       <div className="mx-auto max-w-conteudo px-5 py-24 sm:px-8 md:py-32">
         <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
           <div>
-            <Revelar><Rotulo>Programação do evento</Rotulo></Revelar>
-            <TituloMascara texto={'Palco, negócios\ne relacionamento'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em] text-marinho" />
+            <Revelar><Rotulo>Programação · 18, 19 e 20 de março de 2027</Rotulo></Revelar>
+            <TituloMascara texto={'Três dias de feira.\nCada um com seu destaque.'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em] text-marinho" />
             <div className="mt-10 grid grid-cols-3 gap-3" role="tablist" aria-label="Dias da feira">
               {PROGRAMACAO.map((d, i) => {
                 const on = i === dia;
@@ -25,6 +25,7 @@ export default function Programacao() {
                     <span className="relative block font-display text-5xl font-semibold leading-none sm:text-6xl">{d.dia}</span>
                     <span className={`relative mt-2 block text-sm ${on ? 'text-white/70' : 'text-tinta/60'}`}>{d.semana}</span>
                     <span className={`relative block text-xs ${on ? 'text-laranja-400' : 'text-tinta/40'}`}>março</span>
+                    <span className={`relative mt-3 block text-[13px] font-semibold leading-snug ${on ? 'text-white' : 'text-marinho'}`}>{d.destaque}</span>
                   </button>
                 );
               })}

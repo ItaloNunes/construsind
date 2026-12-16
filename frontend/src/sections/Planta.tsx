@@ -1,114 +1,41 @@
-import { AnimatePresence, motion, useInView } from 'framer-motion';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { PLANTA_FATOS, RENDERS } from '../data/feira';
 import { img } from '../lib/formato';
+import { PLANTA_LADO, PLANTA_POS, codigoSistema } from '../data/planta';
+import { FEIRA } from '../data/feira';
 import { irPara } from '../lib/hooks';
 import { EASE, Revelar, Rotulo, TituloMascara } from '../components/ui';
 
-type Zona = 'estandes' | 'palco' | 'convivencia' | 'inclusao' | 'salas';
-const ZONAS: { id: Zona; nome: string; cor: string }[] = [
-  { id: 'estandes', nome: 'Estandes de 9 m²', cor: '#FF7A00' },
-  { id: 'palco', nome: 'Palco 10 × 4 m', cor: '#1C44A3' },
-  { id: 'convivencia', nome: 'Área de convivência', cor: '#2BA59A' },
-  { id: 'inclusao', nome: 'Arena de inclusão', cor: '#8E5BD6' },
-  { id: 'salas', nome: 'Salas de vidro / TV e podcast', cor: '#1565C0' },
-];
-const cor = (z: Zona) => ZONAS.find((x) => x.id === z)!.cor;
 
-const S = 32; // lado do estande no desenho
-const G = 5;
 
-// Gera os 90 estandes do piso inferior (desenho ilustrativo, segue o layout oficial em linhas gerais).
-function estandes() {
-  const out: { id: string; x: number; y: number }[] = [];
-  const bloco = (prefixo: string, x0: number, linhas: number[], colunas: number) => {
-    let n = 1;
-    for (const y of linhas) for (let c = 0; c < colunas; c++) out.push({ id: `${prefixo}-${String(n++).padStart(2, '0')}`, x: x0 + c * (S + G), y });
-  };
-  bloco('A', 92, [118, 118 + S + G, 238, 238 + S + G, 358, 358 + S + G], 9);
-  bloco('B', 648, [104, 104 + S + G, 214, 214 + S + G], 9);
-  return out;
-}
-
-function PisoInferior({ foco, onEstande, ocupados, selecionados, onClicar }: { foco: Zona | null; onEstande: (id: string | null) => void; ocupados: Set<string>; selecionados: string[]; onClicar: (id: string) => void }) {
-  const lista = useMemo(estandes, []);
-  const ref = useRef<SVGSVGElement>(null);
-  const visto = useInView(ref, { once: true, amount: 0.25 });
-  const op = (z: Zona) => (foco && foco !== z ? 0.15 : 1);
+function PisoInferior({ ocupados, selecionados, onClicar, onEstande }: { ocupados: Set<string>; selecionados: number[]; onClicar: (n: number) => void; onEstande: (n: number | null) => void }) {
   return (
-    <svg ref={ref} viewBox="0 0 1040 560" className="h-full w-full" role="img" aria-label="Planta ilustrativa do piso inferior com 90 estandes, palco e área de convivência">
-      <defs>
-        <pattern id="grade" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(255,255,255,.05)" /></pattern>
-        <filter id="brilho"><feGaussianBlur stdDeviation="6" /></filter>
-      </defs>
-      <rect width="1040" height="560" fill="url(#grade)" />
-      {/* contorno do prédio */}
-      <motion.path
-        d="M60 70 H560 V40 H990 V470 H900 V530 H700 V470 H560 V460 H60 Z"
-        fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.35)" strokeWidth="2"
-        pathLength={1} strokeDasharray="1" initial={{ strokeDashoffset: 1 }} whileInView={{ strokeDashoffset: 0 }} viewport={{ once: true }} transition={{ duration: 2, ease: EASE }}
-      />
-      <text x="72" y="96" className="fill-white/50 text-[12px]">Entrada / saída</text>
-      <text x="72" y="448" className="fill-white/50 text-[12px]">Saída de emergência</text>
-      <text x="250" y="226" className="fill-white/30 text-[11px] tracking-widest">CIRCULAÇÃO</text>
-      <text x="250" y="346" className="fill-white/30 text-[11px] tracking-widest">CIRCULAÇÃO</text>
-      <text x="790" y="200" className="fill-white/30 text-[11px] tracking-widest">CIRCULAÇÃO</text>
-
-      {lista.map((e, i) => (
-        <motion.rect
-          key={e.id}
-          x={e.x} y={e.y} width={S} height={S} rx="4"
-          fill={ocupados.has(e.id) ? 'rgba(255,255,255,.18)' : selecionados.includes(e.id) ? '#22C55E' : cor('estandes')}
-          stroke={selecionados.includes(e.id) ? '#fff' : 'none'} strokeWidth={2}
-          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-          initial={{ scale: 0, opacity: 0 }}
-          animate={visto ? { scale: 1, opacity: op('estandes') } : { scale: 0, opacity: 0 }}
-          transition={{ duration: 0.5, delay: foco ? 0 : 0.4 + i * 0.012, ease: EASE }}
-          whileHover={{ scale: 1.18 }}
-          className={ocupados.has(e.id) ? 'cursor-not-allowed' : 'cursor-pointer'}
-          onClick={() => onClicar(e.id)}
-          onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onClicar(e.id); } }}
-          onMouseEnter={() => onEstande(e.id)}
-          onMouseLeave={() => onEstande(null)}
-          onFocus={() => onEstande(e.id)}
-          onBlur={() => onEstande(null)}
-          tabIndex={0}
-          aria-label={`Estande ${e.id}, 9 metros quadrados, ${ocupados.has(e.id) ? 'indisponível' : selecionados.includes(e.id) ? 'selecionado' : 'disponível'}`}
-        />
-      ))}
-
-      {/* convivência */}
-      <motion.g animate={{ opacity: op('convivencia') }}>
-        {[150, 250].map((y) => (
-          <g key={y}>
-            <circle cx="600" cy={y + 20} r="30" fill={cor('convivencia')} opacity=".25" filter="url(#brilho)" />
-            <circle cx="600" cy={y + 20} r="22" fill="none" stroke={cor('convivencia')} strokeWidth="2" />
-            <circle cx="600" cy={y + 20} r="7" fill={cor('convivencia')} />
-          </g>
-        ))}
-        <text x="600" y="320" textAnchor="middle" className="fill-white/70 text-[11px]">Convivência</text>
-      </motion.g>
-
-      {/* inclusão e salas */}
-      <motion.g animate={{ opacity: op('inclusao') }}>
-        <rect x="380" y="78" width="150" height="26" rx="6" fill={cor('inclusao')} />
-        <text x="455" y="96" textAnchor="middle" className="fill-white text-[11px] font-semibold">Arena inclusão</text>
-      </motion.g>
-      <motion.g animate={{ opacity: op('salas') }}>
-        <rect x="574" y="60" width="54" height="40" rx="6" fill={cor('salas')} />
-        <text x="601" y="84" textAnchor="middle" className="fill-white text-[10px]">Podcast</text>
-        <rect x="574" y="340" width="54" height="40" rx="6" fill={cor('salas')} />
-        <text x="601" y="364" textAnchor="middle" className="fill-white text-[10px]">TV</text>
-      </motion.g>
-
-      {/* palco */}
-      <motion.g animate={{ opacity: op('palco') }}>
-        <rect x="720" y="400" width="160" height="110" rx="8" fill={cor('palco')} opacity=".35" filter="url(#brilho)" />
-        <rect x="720" y="420" width="160" height="80" rx="8" fill={cor('palco')} />
-        <text x="800" y="458" textAnchor="middle" className="fill-white text-[14px] font-semibold">Palco</text>
-        <text x="800" y="476" textAnchor="middle" className="fill-white/70 text-[11px]">10,00 × 4,00 m</text>
-      </motion.g>
-    </svg>
+    <div className="relative h-full w-full">
+      <img src="/img/piso-inferior.webp" alt="Planta de layout do piso inferior com 90 estandes numerados, área de convivência, espaço podcast, espaço de TV, arena inclusão e palco" className="absolute inset-0 h-full w-full select-none object-fill" draggable={false} />
+      {Object.entries(PLANTA_POS).map(([k, [x, y]], i) => {
+        const n = Number(k);
+        const ocupado = ocupados.has(codigoSistema(n));
+        const marcado = selecionados.includes(n);
+        return (
+          <motion.button
+            key={k}
+            type="button"
+            onClick={() => onClicar(n)}
+            onMouseEnter={() => onEstande(n)} onMouseLeave={() => onEstande(null)}
+            onFocus={() => onEstande(n)} onBlur={() => onEstande(null)}
+            disabled={ocupado}
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 + i * 0.006 }}
+            aria-label={`Estande ${String(n).padStart(2, '0')}, 9 metros quadrados, ${ocupado ? 'indisponível' : marcado ? 'selecionado' : 'disponível'}`}
+            aria-pressed={marcado}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-[4px] transition-all duration-200 ${ocupado ? 'cursor-not-allowed bg-marinho-950/60' : marcado ? 'bg-emerald-500/55 ring-2 ring-emerald-500 ring-offset-1' : 'hover:bg-laranja/35 hover:ring-2 hover:ring-laranja'}`}
+            style={{ left: `${x}%`, top: `${y}%`, width: `${PLANTA_LADO.w}%`, height: `${PLANTA_LADO.h}%` }}
+          >
+            {ocupado && <span className="text-[9px] font-semibold uppercase text-white sm:text-[11px]">ocup.</span>}
+          </motion.button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -200,18 +127,24 @@ const ABAS = [['inferior', 'Piso inferior'], ['superior', 'Piso superior'], ['ex
 
 export default function Planta() {
   const [aba, setAba] = useState<(typeof ABAS)[number][0]>('inferior');
-  const [foco, setFoco] = useState<Zona | null>(null);
-  const [estande, setEstande] = useState<string | null>(null);
+  const [estande, setEstande] = useState<number | null>(null);
   const [cena, setCena] = useState(0);
   const [ocupados, setOcupados] = useState<Set<string>>(new Set());
-  const [sel, setSel] = useState<string[]>([]);
+  const [sel, setSel] = useState<number[]>([]);
   useEffect(() => {
     const api = import.meta.env.VITE_API_URL;
     if (!api) return;
     fetch(`${api}/publico/estandes`).then((r) => r.json()).then((l: { codigo: string; status: string }[]) => setOcupados(new Set(l.filter((x) => x.status !== 'disponivel').map((x) => x.codigo)))).catch(() => {});
   }, []);
-  const clicar = (id: string) => { if (ocupados.has(id)) return; setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id].slice(-6))); };
-  const solicitar = () => { window.dispatchEvent(new CustomEvent('cs:estandes', { detail: sel })); irPara('contato'); };
+  const nn = (n: number) => String(n).padStart(2, '0');
+  const clicar = (n: number) => { if (ocupados.has(codigoSistema(n))) return; setSel((s) => (s.includes(n) ? s.filter((x) => x !== n) : [...s, n].sort((a, b) => a - b).slice(-6))); };
+  const textoWhats = () => {
+    const l = sel.map(nn);
+    const lista = l.length > 1 ? `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}` : l[0];
+    return `Olá! Vi a planta da Construsind 2027 no site e quero reservar ${l.length > 1 ? 'os estandes' : 'o estande'} ${lista} (${l.length * 9} m²). Pode me passar as condições?`;
+  };
+  const whats = () => `https://wa.me/${FEIRA.whatsapp}?text=${encodeURIComponent(textoWhats())}`;
+  const formulario = () => { window.dispatchEvent(new CustomEvent('cs:estandes', { detail: sel.map(nn) })); irPara('contato'); };
 
   return (
     <section id="planta" className="relative overflow-hidden bg-marinho-950 text-white">
@@ -234,10 +167,10 @@ export default function Planta() {
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
-          <div className="relative h-[300px] w-full overflow-hidden sm:h-auto sm:aspect-[1040/560] rounded-[28px] bg-marinho-900/70 ring-1 ring-white/10">
+          <div className={`relative w-full overflow-hidden rounded-[28px] bg-marinho-900/70 ring-1 ring-white/10 ${aba === 'inferior' ? 'aspect-[1477/1024]' : 'h-[300px] sm:h-auto sm:aspect-[1040/560]'}`}>
             <AnimatePresence mode="wait">
               <motion.div key={aba} className="absolute inset-0" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.02 }} transition={{ duration: 0.5, ease: EASE }}>
-                {aba === 'inferior' && <PisoInferior foco={foco} onEstande={setEstande} ocupados={ocupados} selecionados={sel} onClicar={clicar} />}
+                {aba === 'inferior' && <PisoInferior onEstande={setEstande} ocupados={ocupados} selecionados={sel} onClicar={clicar} />}
                 {aba === 'superior' && <PisoSuperior />}
                 {aba === 'externa' && <TourCena i={cena} setI={setCena} />}
               </motion.div>
@@ -245,7 +178,7 @@ export default function Planta() {
             <AnimatePresence>
               {estande && aba === 'inferior' && (
                 <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="pointer-events-none absolute left-4 top-4 rounded-xl bg-white px-4 py-2 text-sm text-marinho shadow-xl">
-                  <strong className="font-display text-base">Estande {estande}</strong> · 9 m² · {ocupados.has(estande) ? <span className="text-tinta/50">indisponível</span> : <span className="font-semibold text-emerald-600">{sel.includes(estande) ? 'selecionado' : 'clique para selecionar'}</span>}
+                  <strong className="font-display text-base">Estande {nn(estande)}</strong> · 9 m² · {ocupados.has(codigoSistema(estande)) ? <span className="text-tinta/50">indisponível</span> : <span className="font-semibold text-emerald-600">{sel.includes(estande) ? 'selecionado' : 'clique para selecionar'}</span>}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -258,39 +191,26 @@ export default function Planta() {
                 {sel.length === 0 ? (
                   <>
                     <p className="font-display text-lg font-semibold">Escolha seu estande</p>
-                    <p className="mt-1 text-sm text-tinta/60">Clique nos estandes laranja para selecionar. Cinza já está reservado ou vendido. Pode escolher mais de um.</p>
+                    <p className="mt-1 text-sm text-tinta/60">Clique nos quadrados numerados da planta para selecionar. Os escuros já estão reservados ou vendidos. Pode escolher mais de um.</p>
                   </>
                 ) : (
                   <>
                     <p className="text-xs font-semibold uppercase tracking-wider text-tinta/50">{sel.length === 1 ? 'Estande selecionado' : `${sel.length} estandes selecionados`}</p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      {sel.map((c) => <button key={c} onClick={() => clicar(c)} className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-sm font-semibold text-emerald-700" aria-label={`Remover ${c}`}>{c} ×</button>)}
+                      {sel.map((c) => <button key={c} onClick={() => clicar(c)} className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-sm font-semibold text-emerald-700" aria-label={`Remover estande ${nn(c)}`}>{nn(c)} ×</button>)}
                     </div>
                     <p className="mt-3 text-sm text-tinta/70">{sel.length * 9} m² · 9 m² cada · cota Prata a partir de R$ 10.000 por estande</p>
                     {sel.length > 1 && <p className="mt-2 rounded-xl bg-laranja/10 px-3 py-2 text-sm font-medium text-laranja-600">Mais de um estande tem condição especial. A equipe comercial apresenta a proposta.</p>}
-                    <button onClick={solicitar} className="mt-4 h-12 w-full rounded-full bg-laranja font-semibold text-white transition hover:bg-laranja-600">Solicitar reserva</button>
-                    <p className="mt-2 text-center text-xs text-tinta/50">Sem compromisso. A equipe confirma a disponibilidade e as condições.</p>
+                    <a href={whats()} target="_blank" rel="noreferrer" className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] font-semibold text-white transition hover:brightness-95">
+                      <svg viewBox="0 0 32 32" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm6.4 17.9c-.3.8-1.6 1.5-2.2 1.6-.6.1-1.3.1-2.1-.1-.5-.2-1.1-.4-1.9-.7-3.3-1.4-5.5-4.7-5.6-4.9-.2-.2-1.3-1.8-1.3-3.4 0-1.6.8-2.4 1.2-2.7.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.3.5-.5.5c-.2.2-.3.4-.1.7.2.3.8 1.3 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.2.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.8-.2 1.6z"/></svg>
+                      Reservar pelo WhatsApp
+                    </a>
+                    <button onClick={formulario} className="mt-2 w-full text-center text-sm font-medium text-tinta/60 underline-offset-2 hover:underline">Prefiro deixar meus dados</button>
                   </>
                 )}
               </div>
             )}
-            {aba === 'inferior' ? (
-              <ul className="space-y-1">
-                {ZONAS.map((z) => (
-                  <li key={z.id}>
-                    <button
-                      onMouseEnter={() => setFoco(z.id)} onMouseLeave={() => setFoco(null)}
-                      onFocus={() => setFoco(z.id)} onBlur={() => setFoco(null)}
-                      onClick={() => setFoco((f) => (f === z.id ? null : z.id))}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] transition ${foco === z.id ? 'bg-white/10' : 'hover:bg-white/5'}`}
-                    >
-                      <span className="h-3.5 w-3.5 flex-none rounded" style={{ background: z.cor }} />
-                      {z.nome}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : aba === 'externa' ? (
+            {aba === 'inferior' ? null : aba === 'externa' ? (
               <div className="space-y-3"><p className="hidden text-[15px] leading-relaxed text-white/70 lg:block">Percorra a feira como o visitante: da chegada pela Rua Dracon de Albuquerque até a Arena científica.</p><TourLista i={cena} setI={setCena} /></div>
             ) : (
               <p className="text-[15px] leading-relaxed text-white/70">No piso superior ficam a Construsind Decor, a Arena científica, o restaurante e o apoio operacional.</p>

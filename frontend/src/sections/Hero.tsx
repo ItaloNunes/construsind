@@ -1,6 +1,6 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
-import { FEIRA } from '../data/feira';
+import { FEIRA, PROGRAMACAO } from '../data/feira';
 import { img } from '../lib/formato';
 import { irPara, useContagem } from '../lib/hooks';
 import { EASE, Seta, Skyline, TituloMascara } from '../components/ui';
@@ -53,9 +53,7 @@ export default function Hero() {
           className="mb-7 inline-flex w-fit flex-wrap items-center gap-x-3 gap-y-1 rounded-full bg-white/10 px-4 py-2 text-sm ring-1 ring-white/15 backdrop-blur-md"
         >
           <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-laranja opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-laranja" /></span>
-          <span className="font-medium">{FEIRA.datas}</span>
-          <span className="text-white/50">·</span>
-          <span className="text-white/80">{FEIRA.local}, {FEIRA.cidade}</span>
+          <span className="font-medium">{FEIRA.local}, {FEIRA.cidade}</span>
         </motion.div>
 
         <motion.p
@@ -79,6 +77,24 @@ export default function Hero() {
         >
           Três dias em que quem constrói, vende e especifica se encontra no mesmo lugar. A {FEIRA.edicao} chega ainda maior: 90 estandes, rodada de negócios, Arena Científica e uma nova área externa. Realização Sinduscon Oeste RN.
         </motion.p>
+
+        <motion.button
+          type="button"
+          onClick={() => irPara('programacao')}
+          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 1.0, ease: EASE }}
+          className="group mt-7 flex w-fit flex-wrap items-stretch gap-2 text-left"
+          aria-label="Ver a programação dos dias 18, 19 e 20 de março de 2027"
+        >
+          {PROGRAMACAO.map((d) => (
+            <span key={d.dia} className="flex items-center gap-3 rounded-2xl bg-white/10 px-3.5 py-2.5 ring-1 ring-white/15 backdrop-blur-md transition group-hover:bg-white/15">
+              <span className="font-display text-3xl font-semibold leading-none text-laranja sm:text-4xl">{d.dia}</span>
+              <span className="leading-tight">
+                <span className="block text-xs uppercase tracking-wider text-white/60">{d.curto} · mar</span>
+                <span className="hidden text-[13px] font-medium text-white/90 sm:block">{d.destaque}</span>
+              </span>
+            </span>
+          ))}
+        </motion.button>
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}
