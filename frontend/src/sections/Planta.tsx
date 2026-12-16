@@ -25,7 +25,7 @@ function ModalReserva({ estandes, aoFechar }: { estandes: string[]; aoFechar: ()
       fetch(`${api}/publico/reserva-planta`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nome, telefone: tel, empresa, estandes, tempo_ms: Date.now() - inicio.current }) }).catch(() => {});
     }
-    const msg = `Olá! Quero reservar ${estandes.length > 1 ? 'os estandes' : 'o estande'} ${lista}. Meu nome é ${nome.trim()}${empresa.trim() ? `, da ${empresa.trim()}` : ''}.`;
+    const msg = `Olá, Melissa! Quero reservar ${estandes.length > 1 ? 'os estandes' : 'o estande'} ${lista}. Meu nome é ${nome.trim()}${empresa.trim() ? `, da ${empresa.trim()}` : ''}.`;
     const url = `https://wa.me/${FEIRA.whatsapp}?text=${encodeURIComponent(msg)}`;
     const w = window.open(url, '_blank');
     if (w) w.opener = null;

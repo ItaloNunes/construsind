@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { FEIRA } from '../data/feira';
 
-const TEXTO = 'Olá! Vi o site da Construsind 2027 e quero saber mais sobre os estandes.';
+const TEXTO = 'Olá, Melissa! Vi o site da Construsind 2027 e quero saber mais sobre os estandes.';
 
 export default function WhatsFlutuante() {
   return (

@@ -92,7 +92,7 @@ const BENEFICIOS_ASSOCIADO = [
 ];
 
 function Associado() {
-  const texto = 'Olá! Sou associado do Sinduscon Oeste RN e quero conhecer as condições especiais para expor na Construsind 2027.';
+  const texto = 'Olá, Melissa! Sou associado do Sinduscon Oeste RN e quero conhecer as condições especiais para expor na Construsind 2027.';
   return (
     <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.5, ease: EASE }} className="overflow-hidden rounded-[28px] rounded-tr-none bg-white text-marinho ring-1 ring-marinho/10">
       <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
