@@ -67,17 +67,21 @@ export function VisaoGeral() {
 }
 
 // ------------------------------------------------------------ contatos (leads)
+const MARCA_PLANTA = '[Reserva pela planta]';
+
 export function Contatos() {
   const { usuario } = useSessao();
   const aviso = useAviso();
   const [filtro, setFiltro] = useState('');
+  const [soPlanta, setSoPlanta] = useState(false);
   const { dados, erro, carregando, recarregar } = useDados<any[]>(`/leads${filtro ? `?status=${filtro}` : ''}`, [filtro]);
   const [converter, setConverter] = useState<any>(null);
   const acao = async (fn: () => Promise<unknown>, ok: string) => { try { await fn(); aviso(ok); recarregar(); } catch (e: any) { aviso(e.message, 'erro'); } };
   return (
     <>
-      <Titulo sub="Quem preencheu “Quero expor” na landing page.">Contatos do site</Titulo>
+      <Titulo sub="Quem pediu contato ou reserva pela landing page.">Contatos do site</Titulo>
       <div className="mb-4 flex flex-wrap gap-2">
+        <button onClick={() => setSoPlanta((v) => !v)} className={`rounded-full px-4 py-2 text-sm font-semibold ${soPlanta ? 'bg-[#25D366] text-white' : 'bg-white text-[#128C4A] ring-1 ring-[#25D366]/40'}`}>Reservas pela planta</button>
         {[['', 'Todos'], ['novo', 'Novos'], ['em_contato', 'Em contato'], ['convertido', 'Viraram expositor'], ['descartado', 'Descartados']].map(([v, t]) => (
           <button key={v} onClick={() => setFiltro(v)} className={`rounded-full px-4 py-2 text-sm ${filtro === v ? 'bg-marinho text-white' : 'bg-white ring-1 ring-marinho/10'}`}>{t}</button>
         ))}
@@ -85,12 +89,12 @@ export function Contatos() {
       <Erro msg={erro} />
       {carregando && !dados ? <Carregando /> : !dados?.length ? <Vazio>Nenhum contato por aqui.</Vazio> : (
         <div className="grid gap-3">
-          {dados.map((l) => (
+          {dados.filter((l) => !soPlanta || (l.mensagem || '').startsWith(MARCA_PLANTA)).map((l) => (
             <Cartao key={l.id} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
               <div>
-                <div className="flex flex-wrap items-center gap-2"><strong className="font-display text-lg text-marinho">{l.empresa}</strong><Selo s={l.status} /><span className="rounded-full bg-creme px-2.5 py-0.5 text-xs">{l.perfil === 'instituicao' ? 'Instituição' : 'Expositor'} · cota {l.cota_interesse === 'indefinida' ? 'a definir' : l.cota_interesse}</span></div>
-                <p className="mt-1 text-[15px]">{l.nome} · <a className="text-marinho underline" href={`https://wa.me/55${l.telefone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">{l.telefone}</a> · {l.email}</p>
-                {l.mensagem && <p className="mt-1 text-sm text-tinta/60">“{l.mensagem}”</p>}
+                <div className="flex flex-wrap items-center gap-2"><strong className="font-display text-lg text-marinho">{l.empresa === 'Não informada' ? l.nome : l.empresa}</strong><Selo s={l.status} />{(l.mensagem || '').startsWith(MARCA_PLANTA) && <span className="rounded-full bg-[#25D366]/15 px-2.5 py-0.5 text-xs font-semibold text-[#128C4A]">Reserva pela planta · WhatsApp</span>}<span className="rounded-full bg-creme px-2.5 py-0.5 text-xs">{l.perfil === 'instituicao' ? 'Instituição' : 'Expositor'} · cota {l.cota_interesse === 'indefinida' ? 'a definir' : l.cota_interesse}</span></div>
+                <p className="mt-1 text-[15px]">{l.nome} · <a className="text-marinho underline" href={`https://wa.me/55${l.telefone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">{l.telefone}</a>{l.email ? ` · ${l.email}` : ''}</p>
+                {l.mensagem && <p className="mt-1 text-sm text-tinta/60">“{l.mensagem.replace(MARCA_PLANTA, '').trim()}”</p>}
                 <p className="mt-1 text-xs text-tinta/45">{dataHoraBr(l.criado_em)} · protocolo {l.protocolo}{l.corretor_nome ? ` · com ${l.corretor_nome}` : ''}</p>
               </div>
               {podeEditar(usuario) && (

@@ -1,13 +1,62 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { PLANTA_FATOS, RENDERS } from '../data/feira';
-import { img } from '../lib/formato';
+import { img, mascaraTelefone } from '../lib/formato';
 import { PLANTA_LADO, PLANTA_POS, codigoSistema } from '../data/planta';
 import { FEIRA } from '../data/feira';
 import { irPara } from '../lib/hooks';
 import { EASE, Revelar, Rotulo, TituloMascara } from '../components/ui';
 
 
+
+function ModalReserva({ estandes, aoFechar }: { estandes: string[]; aoFechar: () => void }) {
+  const [nome, setNome] = useState('');
+  const [tel, setTel] = useState('');
+  const [empresa, setEmpresa] = useState('');
+  const [erro, setErro] = useState('');
+  const inicio = useRef(Date.now());
+  const lista = estandes.length > 1 ? `${estandes.slice(0, -1).join(', ')} e ${estandes[estandes.length - 1]}` : estandes[0];
+  const enviar = (e: FormEvent) => {
+    e.preventDefault();
+    if (nome.trim().length < 3) return setErro('Escreva seu nome.');
+    if (tel.replace(/\D/g, '').length < 10) return setErro('Informe seu WhatsApp com DDD.');
+    const api = import.meta.env.VITE_API_URL;
+    if (api) {
+      fetch(`${api}/publico/reserva-planta`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome, telefone: tel, empresa, estandes, tempo_ms: Date.now() - inicio.current }) }).catch(() => {});
+    }
+    const msg = `Olá! Quero reservar ${estandes.length > 1 ? 'os estandes' : 'o estande'} ${lista}. Meu nome é ${nome.trim()}${empresa.trim() ? `, da ${empresa.trim()}` : ''}.`;
+    const url = `https://wa.me/${FEIRA.whatsapp}?text=${encodeURIComponent(msg)}`;
+    const w = window.open(url, '_blank');
+    if (w) w.opener = null;
+    else window.location.href = url;
+    aoFechar();
+  };
+  const campo = 'h-12 w-full rounded-xl bg-creme/60 px-4 text-base text-marinho ring-1 ring-marinho/15 outline-none focus:ring-2 focus:ring-laranja';
+  return (
+    <motion.div className="fixed inset-0 z-[120] flex items-end justify-center bg-marinho-950/70 p-3 backdrop-blur-sm sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={aoFechar}>
+      <motion.form onSubmit={enviar} onClick={(e) => e.stopPropagation()} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ duration: 0.35, ease: EASE }}
+        className="w-full max-w-md rounded-[28px] bg-white p-6 text-marinho shadow-2xl sm:p-7" role="dialog" aria-modal="true" aria-label="Reservar estande pelo WhatsApp">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-tinta/50">Reserva pelo WhatsApp</p>
+            <p className="mt-1 font-display text-2xl font-semibold">{estandes.length > 1 ? `Estandes ${lista}` : `Estande ${lista}`}</p>
+          </div>
+          <button type="button" onClick={aoFechar} className="grid h-9 w-9 flex-none place-items-center rounded-full bg-creme text-xl" aria-label="Fechar">×</button>
+        </div>
+        <p className="mt-2 text-sm text-tinta/60">Só para a secretaria executiva saber com quem está falando. Em seguida abrimos o WhatsApp com a sua mensagem pronta.</p>
+        <div className="mt-5 grid gap-3">
+          <label className="block"><span className="mb-1 block text-sm font-medium">Seu nome</span><input className={campo} value={nome} onChange={(e) => { setNome(e.target.value); setErro(''); }} autoComplete="name" autoFocus /></label>
+          <label className="block"><span className="mb-1 block text-sm font-medium">WhatsApp</span><input className={campo} value={tel} onChange={(e) => { setTel(mascaraTelefone(e.target.value)); setErro(''); }} inputMode="tel" autoComplete="tel" placeholder="(84) 99999-9999" /></label>
+          <label className="block"><span className="mb-1 block text-sm font-medium">Empresa <span className="text-tinta/40">(opcional)</span></span><input className={campo} value={empresa} onChange={(e) => setEmpresa(e.target.value)} autoComplete="organization" /></label>
+        </div>
+        {erro && <p className="mt-3 text-sm font-medium text-red-600" role="alert">{erro}</p>}
+        <button type="submit" className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-base font-semibold text-white transition hover:brightness-95"><svg viewBox="0 0 32 32" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm6.4 17.9c-.3.8-1.6 1.5-2.2 1.6-.6.1-1.3.1-2.1-.1-.5-.2-1.1-.4-1.9-.7-3.3-1.4-5.5-4.7-5.6-4.9-.2-.2-1.3-1.8-1.3-3.4 0-1.6.8-2.4 1.2-2.7.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.3.5-.5.5c-.2.2-.3.4-.1.7.2.3.8 1.3 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.2.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.8-.2 1.6z"/></svg>Continuar no WhatsApp</button>
+        <p className="mt-3 text-center text-xs text-tinta/45">Usamos esses dados só para falar sobre a sua reserva.</p>
+      </motion.form>
+    </motion.div>
+  );
+}
 
 function PisoInferior({ ocupados, selecionados, onClicar, onEstande }: { ocupados: Set<string>; selecionados: number[]; onClicar: (n: number) => void; onEstande: (n: number | null) => void }) {
   return (
@@ -131,6 +180,7 @@ export default function Planta() {
   const [cena, setCena] = useState(0);
   const [ocupados, setOcupados] = useState<Set<string>>(new Set());
   const [sel, setSel] = useState<number[]>([]);
+  const [modal, setModal] = useState(false);
   useEffect(() => {
     const api = import.meta.env.VITE_API_URL;
     if (!api) return;
@@ -138,12 +188,6 @@ export default function Planta() {
   }, []);
   const nn = (n: number) => String(n).padStart(2, '0');
   const clicar = (n: number) => { if (ocupados.has(codigoSistema(n))) return; setSel((s) => (s.includes(n) ? s.filter((x) => x !== n) : [...s, n].sort((a, b) => a - b).slice(-6))); };
-  const textoWhats = () => {
-    const l = sel.map(nn);
-    const lista = l.length > 1 ? `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}` : l[0];
-    return `Olá! Vi a planta da Construsind 2027 no site e quero reservar ${l.length > 1 ? 'os estandes' : 'o estande'} ${lista} (${l.length * 9} m²). Pode me passar as condições?`;
-  };
-  const whats = () => `https://wa.me/${FEIRA.whatsapp}?text=${encodeURIComponent(textoWhats())}`;
   const formulario = () => { window.dispatchEvent(new CustomEvent('cs:estandes', { detail: sel.map(nn) })); irPara('contato'); };
 
   return (
@@ -201,10 +245,10 @@ export default function Planta() {
                     </div>
                     <p className="mt-3 text-sm text-tinta/70">{sel.length * 9} m² · 9 m² cada · cota Prata a partir de R$ 10.000 por estande</p>
                     {sel.length > 1 && <p className="mt-2 rounded-xl bg-laranja/10 px-3 py-2 text-sm font-medium text-laranja-600">Mais de um estande tem condição especial. A equipe comercial apresenta a proposta.</p>}
-                    <a href={whats()} target="_blank" rel="noreferrer" className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] font-semibold text-white transition hover:brightness-95">
+                    <button onClick={() => setModal(true)} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] font-semibold text-white transition hover:brightness-95">
                       <svg viewBox="0 0 32 32" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm6.4 17.9c-.3.8-1.6 1.5-2.2 1.6-.6.1-1.3.1-2.1-.1-.5-.2-1.1-.4-1.9-.7-3.3-1.4-5.5-4.7-5.6-4.9-.2-.2-1.3-1.8-1.3-3.4 0-1.6.8-2.4 1.2-2.7.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.3.5-.5.5c-.2.2-.3.4-.1.7.2.3.8 1.3 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.2.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.8-.2 1.6z"/></svg>
                       Reservar pelo WhatsApp
-                    </a>
+                    </button>
                     <button onClick={formulario} className="mt-2 w-full text-center text-sm font-medium text-tinta/60 underline-offset-2 hover:underline">Prefiro deixar meus dados</button>
                   </>
                 )}
@@ -226,6 +270,7 @@ export default function Planta() {
           </aside>
         </div>
       </div>
+      <AnimatePresence>{modal && sel.length > 0 && <ModalReserva estandes={sel.map(nn)} aoFechar={() => setModal(false)} />}</AnimatePresence>
     </section>
   );
 }

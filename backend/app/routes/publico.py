@@ -88,3 +88,45 @@ def criar_lead(body: LeadIn, request: Request, db=Depends(get_db)):
     }).execute().data[0]
     registrar(db, {"nome": "Site (formulário)"}, "criar", "leads", lead["id"], f"Novo interesse pelo site: {lead['empresa']} ({lead['nome']}), cota {cota}")
     return {"protocolo": protocolo}
+
+
+# ---------------------------------------------------------------- reserva pela planta (vai para o WhatsApp)
+MARCA_PLANTA = "[Reserva pela planta]"
+
+
+class ReservaPlantaIn(BaseModel):
+    nome: str
+    telefone: str
+    empresa: str = ""
+    estandes: list[str]
+    site: str = ""          # honeypot
+    tempo_ms: int = 0
+
+
+@router.post("/reserva-planta")
+def reserva_planta(body: ReservaPlantaIn, request: Request, db=Depends(get_db)):
+    """Visitante escolheu estandes na planta e vai seguir pelo WhatsApp. O contato fica registrado no painel."""
+    if body.site:
+        return {"protocolo": "—"}
+    if body.tempo_ms < 1500:
+        raise HTTPException(422, "Foi rápido demais. Confira os dados e tente de novo.")
+    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
+    _limitar(ip)
+    if len(body.nome.strip()) < 3:
+        raise HTTPException(422, "Escreva seu nome.")
+    if not telefone_valido(body.telefone):
+        raise HTTPException(422, "Informe o WhatsApp com DDD, por exemplo (84) 99999-9999.")
+    estandes = [e.strip()[:6] for e in body.estandes if e.strip()][:10]
+    if not estandes:
+        raise HTTPException(422, "Escolha pelo menos um estande na planta.")
+    e = edicao_atual(db)
+    protocolo = "CS27-" + secrets.token_hex(3).upper()
+    lista = ", ".join(estandes)
+    lead = db.table("leads").insert({
+        "protocolo": protocolo, "edicao_id": e["id"], "nome": nome_titulo(body.nome), "empresa": (body.empresa.strip() or "Não informada")[:160],
+        "telefone": body.telefone.strip(), "email": "", "perfil": "expositor", "cota_interesse": "indefinida",
+        "mensagem": f"{MARCA_PLANTA} Quer reservar: estande{'s' if len(estandes) > 1 else ''} {lista}. Seguiu para o WhatsApp.",
+        "ip_hash": hashlib.sha256(ip.encode()).hexdigest()[:24], "user_agent": (request.headers.get("user-agent") or "")[:300],
+    }).execute().data[0]
+    registrar(db, {"nome": "Site (planta)"}, "criar", "leads", lead["id"], f"Pedido de reserva pela planta: {lead['nome']}, estandes {lista}")
+    return {"protocolo": protocolo}

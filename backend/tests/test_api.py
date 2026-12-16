@@ -225,3 +225,13 @@ def test_portal_baixa_contrato_e_recibo(cli, db, entrar, expositor):
     cli.post(f"/parcelas/{parc['id']}/baixar", headers=ha, json={"pago_em": "2026-12-01", "valor_pago": parc["valor"]})
     assert cli.get(f"/portal/parcelas/{parc['id']}/recibo", headers=hp).content[:4] == b"%PDF"
     assert cli.get(f"/portal/propostas/{p['id']}/contrato", headers=ha).status_code in (401, 403)  # token de equipe não serve
+
+
+def test_reserva_pela_planta_vira_contato(cli, db):
+    from app.routes import publico
+    publico._janela.clear()
+    r = cli.post("/publico/reserva-planta", json={"nome": "Ana", "telefone": "84999990000", "estandes": ["05", "06"], "tempo_ms": 4000})
+    assert r.status_code == 200, r.text
+    lead = db.tabelas["leads"][-1]
+    assert lead["mensagem"].startswith("[Reserva pela planta]") and "05, 06" in lead["mensagem"]
+    assert cli.post("/publico/reserva-planta", json={"nome": "Ana", "telefone": "84999990000", "estandes": [], "tempo_ms": 4000}).status_code == 422

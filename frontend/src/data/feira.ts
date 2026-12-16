@@ -15,7 +15,7 @@ export const FEIRA = {
   filiacao: 'Filiado à FIERN e à CBIC',
   telefone: '+55 84 8726-6324',
   whatsapp: '558487266324',
-  secretaria: 'Melissa, secretária executiva',
+  secretaria: 'Secretaria executiva',
   atendimento: 'Segunda a sexta, das 8h às 12h e das 14h às 18h',
   comercializacao: 'Sinduscon Oeste RN',
   frase: 'Associe sua marca ao principal ambiente de negócios, conhecimento e relacionamento da construção civil no Oeste Potiguar.',
