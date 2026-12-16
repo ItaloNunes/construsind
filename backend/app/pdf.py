@@ -206,8 +206,8 @@ def pdf_contrato(p: dict, edicao: dict, meios: dict, parcelas: list[dict], numer
     pdf.set_font("Helvetica", "", 9.5)
     pdf.multi_cell(0, 5.2, T(
         "Instrumento particular de Contrato, que entre si fazem de um lado o SINDICATO DAS INDÚSTRIAS DA CONSTRUÇÃO CIVIL DE MOSSORÓ - SINDUSCON, "
-        "pessoa jurídica de direito privado, inscrita no CNPJ sob o nº 40.772.410/0001-75, com endereço à Rua Jeremias da Rocha, nº 100, "
-        f"bairro Santo Antônio, Mossoró/RN, doravante denominada de ORGANIZADORA e, do outro lado, {expositor}, "
+        "pessoa jurídica de direito privado, inscrita no CNPJ sob o nº 40.772.410/0001-75, com endereço à Av. João da Escóssia, nº 3375, sala 4, "
+        f"bairro Nova Betânia, Mossoró/RN, doravante denominada de ORGANIZADORA e, do outro lado, {expositor}, "
         "doravante denominado de EXPOSITOR, tem justo e contratado entre si:"), align="J", new_x="LMARGIN", new_y="NEXT")
 
     # 1. Objeto
