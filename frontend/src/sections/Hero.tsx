@@ -46,55 +46,55 @@ export default function Hero() {
       <div className="grain absolute inset-0 -z-10 opacity-[.07]" />
 
       <motion.div style={{ opacity: opTexto, y: yTexto }} className="mx-auto flex w-full max-w-conteudo flex-1 flex-col justify-center px-5 pb-[17rem] pt-32 sm:px-8 lg:pb-48">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
-          className="mb-7 inline-flex w-fit flex-wrap items-center gap-x-3 gap-y-1 rounded-full bg-white/10 px-4 py-2 text-sm ring-1 ring-white/15 backdrop-blur-md"
-        >
-          <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-laranja opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-laranja" /></span>
-          <span className="font-medium">{FEIRA.local}, {FEIRA.cidade}</span>
-        </motion.div>
-
         <motion.p
-          initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
-          className="mb-4 flex items-center gap-3 font-display text-[clamp(14px,1.6vw,19px)] font-semibold uppercase tracking-[0.12em] text-laranja"
+          initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
+          className="flex items-center gap-3 font-display text-[clamp(13px,1.5vw,18px)] font-semibold uppercase tracking-[0.12em] text-laranja"
         >
-          <span className="h-0.5 w-10 bg-laranja" />Construsind 2027 · Feira da Construção Civil do Oeste Potiguar
+          <span className="h-0.5 w-8 flex-none bg-laranja sm:w-10" />Construsind 2027 · Feira da Construção Civil do Oeste Potiguar
         </motion.p>
+
+        {/* Data em destaque: é a primeira informação que o visitante precisa (o quê, quando, onde). */}
+        <motion.button
+          type="button"
+          onClick={() => irPara('programacao')}
+          initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.35, ease: EASE }}
+          className="group mt-5 flex w-fit flex-wrap items-center gap-x-5 gap-y-3 text-left"
+          aria-label="18, 19 e 20 de março de 2027, no Requinte Buffet, em Mossoró. Ver a programação"
+        >
+          <span className="flex gap-1.5 sm:gap-2">
+            {PROGRAMACAO.map((d, i) => (
+              <motion.span
+                key={d.dia}
+                initial={{ opacity: 0, y: 14, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.6, delay: 0.45 + i * 0.1, ease: EASE }}
+                className="flex w-[clamp(64px,8.5vw,104px)] flex-col items-center rounded-2xl bg-white py-2 text-marinho shadow-[0_18px_40px_-18px_rgba(0,0,0,.7)] transition group-hover:-translate-y-0.5 sm:py-3"
+              >
+                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-laranja-600 sm:text-xs">{d.curto}</span>
+                <span className="font-display text-[clamp(36px,5.4vw,68px)] font-bold leading-none tabular-nums">{d.dia}</span>
+              </motion.span>
+            ))}
+          </span>
+          <span className="leading-tight">
+            <span className="block font-display text-[clamp(30px,4.4vw,56px)] font-bold uppercase leading-none tracking-[-0.01em]">Março<span className="text-laranja"> 2027</span></span>
+            <span className="mt-2 block text-[15px] text-white/85 sm:text-lg">{FEIRA.local} · {FEIRA.cidade}</span>
+            <span className="mt-0.5 flex items-center gap-1.5 text-sm font-medium text-laranja-400 sm:text-[15px]">Ver o que acontece em cada dia <Seta className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" /></span>
+          </span>
+        </motion.button>
+
         <TituloMascara
           as="h1"
           texto={'A maior feira da construção\ndo Oeste Potiguar.'}
-          atraso={0.35}
-          className="max-w-[18ch] font-display text-[clamp(40px,7vw,96px)] font-semibold leading-[0.98] tracking-[-0.025em] [&>span:last-child]:text-laranja"
+          atraso={0.6}
+          className="mt-8 max-w-[22ch] font-display text-[clamp(30px,4.6vw,64px)] font-semibold leading-[1.02] tracking-[-0.02em] [&>span:last-child]:text-laranja"
         />
 
         <motion.p
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.95, ease: EASE }}
-          className="mt-7 max-w-xl text-lg leading-relaxed text-white/75 sm:text-xl"
+          className="mt-4 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg"
         >
-          Três dias em que quem constrói, vende e especifica se encontra no mesmo lugar. A {FEIRA.edicao} chega ainda maior: 90 estandes, rodada de negócios, Arena Científica e uma nova área externa. Realização Sinduscon Oeste RN.
+          90 estandes, rodada de negócios, Arena Científica e uma nova área externa. Realização Sinduscon Oeste RN.
         </motion.p>
-
-        <motion.button
-          type="button"
-          onClick={() => irPara('programacao')}
-          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 1.0, ease: EASE }}
-          className="group mt-7 flex w-fit flex-wrap items-stretch gap-2 text-left"
-          aria-label="Ver a programação dos dias 18, 19 e 20 de março de 2027"
-        >
-          {PROGRAMACAO.map((d) => (
-            <span key={d.dia} className="flex items-center gap-3 rounded-2xl bg-white/10 px-3.5 py-2.5 ring-1 ring-white/15 backdrop-blur-md transition group-hover:bg-white/15">
-              <span className="font-display text-3xl font-semibold leading-none text-laranja sm:text-4xl">{d.dia}</span>
-              <span className="leading-tight">
-                <span className="block text-xs uppercase tracking-wider text-white/60">{d.curto} · mar</span>
-                <span className="hidden text-[13px] font-medium text-white/90 sm:block">{d.destaque}</span>
-              </span>
-            </span>
-          ))}
-        </motion.button>
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}

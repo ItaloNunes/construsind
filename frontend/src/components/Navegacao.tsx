@@ -40,8 +40,9 @@ export default function Navegacao({ onLogo }: { onLogo?: () => void }) {
           }`}
           aria-label="Principal"
         >
-          <button onClick={() => (onLogo ? onLogo() : window.scrollTo({ top: 0, behavior: 'smooth' }))} className="flex-none" aria-label="Voltar ao topo e rever a abertura">
+          <button onClick={() => (onLogo ? onLogo() : window.scrollTo({ top: 0, behavior: 'smooth' }))} className="flex flex-none items-center" aria-label="Voltar ao topo e rever a abertura">
             <img src={logo("logo-construsind-noite")} alt="Construsind 2027" className="h-9 w-auto sm:h-10" />
+            <span className="ml-3 hidden rounded-full bg-laranja px-3 py-1 text-xs font-bold uppercase tracking-wider text-white md:inline-block">18 a 20 mar · 2027</span>
           </button>
 
           <ul className="hidden items-center gap-1 lg:flex">
@@ -59,7 +60,7 @@ export default function Navegacao({ onLogo }: { onLogo?: () => void }) {
             <a href={painel} className="hidden rounded-full px-4 py-2 text-[15px] text-white/80 transition hover:text-white sm:inline-block">Entrar</a>
             <button
               onClick={() => ir('contato')}
-              className="relative overflow-hidden rounded-full bg-laranja px-5 py-2.5 text-[15px] font-semibold text-white shadow-[0_8px_30px_-8px_rgba(255,122,0,.7)] transition hover:bg-laranja-600"
+              className="relative overflow-hidden whitespace-nowrap rounded-full bg-laranja px-4 py-2.5 text-sm font-semibold text-white sm:px-5 sm:text-[15px] shadow-[0_8px_30px_-8px_rgba(255,122,0,.7)] transition hover:bg-laranja-600"
             >
               Garantir estande
             </button>

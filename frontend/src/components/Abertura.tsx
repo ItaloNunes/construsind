@@ -38,6 +38,12 @@ export default function Abertura() {
             >
               Feira da Construção Civil <span className="text-laranja">do Oeste Potiguar</span>
             </motion.p>
+            <motion.p
+              className="mt-3 text-center font-display text-[clamp(22px,4vw,34px)] font-bold text-laranja"
+              initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 1.2, ease: EASE }}
+            >
+              18, 19 e 20 de março de 2027
+            </motion.p>
             <motion.div
               className="mt-8 flex flex-col items-center gap-2"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7, delay: 1.4, ease: EASE }}
