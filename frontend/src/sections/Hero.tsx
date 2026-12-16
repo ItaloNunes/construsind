@@ -119,6 +119,10 @@ export default function Hero() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1, delay: 1.3, ease: EASE }}
       >
+        <div className="mb-4 flex items-center justify-center gap-4">
+          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">Realização</span>
+          <img src="/logos/sinduscon-filiacoes-branco.png" alt="Sinduscon Oeste RN, filiado à FIERN e à CBIC" className="h-14 w-auto sm:h-[72px]" />
+        </div>
         <div className="rounded-3xl bg-white/[.07] p-5 ring-1 ring-white/15 backdrop-blur-xl sm:p-6">
           <p className="mb-3 text-center text-sm text-white/70">{c.acabou ? 'A feira está acontecendo agora' : 'Faltam para a abertura'}</p>
           <div className="grid grid-cols-4 gap-2">
