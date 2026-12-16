@@ -1,3 +1,4 @@
+import { CapturaWhats } from './components/ContatoWhats';
 import WhatsFlutuante from './components/WhatsFlutuante';
 import { motion, MotionConfig, useScroll, useSpring } from 'framer-motion';
 import { useState } from 'react';
@@ -42,6 +43,7 @@ export default function Landing() {
       </main>
       <Rodape />
       <WhatsFlutuante />
+      <CapturaWhats />
     </MotionConfig>
   );
 }

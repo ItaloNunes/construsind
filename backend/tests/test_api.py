@@ -263,3 +263,14 @@ def test_venda_express(cli, db, entrar):
     r = cli.post("/venda-express", headers=ha, json={**corpo, "estandes": [s["estandes"]["A-01"]["id"]], "valor_proposto": 15000, "forma_pagamento": plano(15000)})
     assert r.status_code == 200, r.text
     assert sum(1 for x in db.tabelas["expositores"] if x["documento"] == "11222333000181") == 1
+
+
+def test_contato_whatsapp_vira_lead(cli, db):
+    corpo = {"nome": "carla dias", "telefone": "(84) 99876-5432", "empresa": "", "origem": "associado", "tempo_ms": 3000}
+    assert cli.post("/publico/whatsapp", json={**corpo, "tempo_ms": 200}).status_code == 422
+    assert cli.post("/publico/whatsapp", json={**corpo, "telefone": "123"}).status_code == 422
+    r = cli.post("/publico/whatsapp", json=corpo)
+    assert r.status_code == 200, r.text
+    lead = db.tabelas["leads"][-1]
+    assert lead["nome"] == "Carla Dias" and lead["empresa"] == "Não informada"
+    assert lead["mensagem"].startswith("[WhatsApp]") and "associado" in lead["mensagem"]

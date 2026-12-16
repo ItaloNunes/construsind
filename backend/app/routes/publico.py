@@ -130,3 +130,42 @@ def reserva_planta(body: ReservaPlantaIn, request: Request, db=Depends(get_db)):
     }).execute().data[0]
     registrar(db, {"nome": "Site (planta)"}, "criar", "leads", lead["id"], f"Pedido de reserva pela planta: {lead['nome']}, estandes {lista}")
     return {"protocolo": protocolo}
+
+
+MARCA_WHATS = "[WhatsApp]"
+ORIGENS_WHATS = {"botao": "botão flutuante", "rodape": "rodapé", "associado": "aba Associado"}
+
+
+class WhatsIn(BaseModel):
+    nome: str
+    telefone: str
+    empresa: str = ""
+    origem: str = "botao"
+    site: str = ""          # honeypot
+    tempo_ms: int = 0
+
+
+@router.post("/whatsapp")
+def contato_whatsapp(body: WhatsIn, request: Request, db=Depends(get_db)):
+    """Visitante clicou para falar no WhatsApp: o contato fica no painel mesmo que ele não chegue a mandar a mensagem."""
+    if body.site:
+        return {"protocolo": "—"}
+    if body.tempo_ms < 1500:
+        raise HTTPException(422, "Foi rápido demais. Confira os dados e tente de novo.")
+    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
+    _limitar(ip)
+    if len(body.nome.strip()) < 3:
+        raise HTTPException(422, "Escreva seu nome.")
+    if not telefone_valido(body.telefone):
+        raise HTTPException(422, "Informe o WhatsApp com DDD, por exemplo (84) 99999-9999.")
+    origem = ORIGENS_WHATS.get(body.origem, "botão flutuante")
+    e = edicao_atual(db)
+    protocolo = "CS27-" + secrets.token_hex(3).upper()
+    lead = db.table("leads").insert({
+        "protocolo": protocolo, "edicao_id": e["id"], "nome": nome_titulo(body.nome), "empresa": (body.empresa.strip() or "Não informada")[:160],
+        "telefone": body.telefone.strip(), "email": "", "perfil": "expositor", "cota_interesse": "indefinida",
+        "mensagem": f"{MARCA_WHATS} Clicou para falar no WhatsApp ({origem})" + (" como associado do Sinduscon" if body.origem == "associado" else "") + ".",
+        "ip_hash": hashlib.sha256(ip.encode()).hexdigest()[:24], "user_agent": (request.headers.get("user-agent") or "")[:300],
+    }).execute().data[0]
+    registrar(db, {"nome": "Site (WhatsApp)"}, "criar", "leads", lead["id"], f"Contato pelo WhatsApp: {lead['nome']} ({origem})")
+    return {"protocolo": protocolo}

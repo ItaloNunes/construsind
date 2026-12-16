@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { COTAS, FEIRA, type Cota } from '../data/feira';
 import { reaisCurto } from '../lib/formato';
 import { Check, EASE, Revelar, Rotulo, Seta, TituloMascara } from '../components/ui';
+import { abrirWhats } from '../components/ContatoWhats';
 
 export type Perfil = 'expositores' | 'instituicoes';
 export type Escolha = { perfil: Perfil; cota: Cota['nome'] };
@@ -113,10 +114,10 @@ function Associado() {
           <img src="/logos/sinduscon-filiacoes-branco.png" alt="Sinduscon Oeste RN" className="mx-auto h-24 w-auto" loading="lazy" />
           <p className="mt-5 font-display text-xl font-semibold">É associado?</p>
           <p className="mt-1 text-sm text-white/70">Chame no WhatsApp e informe sua empresa.</p>
-          <a href={`https://wa.me/${FEIRA.whatsapp}?text=${encodeURIComponent(texto)}`} target="_blank" rel="noreferrer" className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-base font-semibold text-white transition hover:brightness-95">
+          <button type="button" onClick={() => abrirWhats({ origem: 'associado', titulo: 'Sou associado', texto })} className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-base font-semibold text-white transition hover:brightness-95">
             Sou associado
             <Seta className="h-4 w-4" />
-          </a>
+          </button>
           <p className="mt-3 text-xs text-white/55">{FEIRA.atendimento}</p>
         </div>
       </div>
