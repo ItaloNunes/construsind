@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { logo } from '../lib/formato';
 import { ehAdmin, useSessao } from './sessao';
@@ -21,6 +21,7 @@ export default function Layout() {
   const { usuario, carregando, sair } = useSessao();
   const loc = useLocation();
   const [menu, setMenu] = useState(false);
+  useEffect(() => { setMenu(false); }, [loc.pathname]);
   if (carregando) return <Carregando />;
   if (!usuario) return <Navigate to="/login" replace />;
   if (!usuario.senha_customizada || !usuario.cadastro_completo) return <Navigate to="/primeiro-acesso" replace />;
@@ -35,14 +36,14 @@ export default function Layout() {
     ...(adm ? [['/painel/usuarios', 'Usuários', 'usuarios'], ['/painel/configuracoes', 'Cotas e pagamentos', 'config'], ['/painel/historico', 'Histórico', 'historico']] : []),
   ];
 
-  const nav = (
+  const nav = (movel: boolean) => (
     <nav className="flex flex-col gap-1">
       {itens.map(([to, txt, ic]) => (
         <NavLink key={to} to={to} end={to === '/painel'} onClick={() => setMenu(false)}
           className={({ isActive }) => `relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] transition ${isActive ? 'text-white' : 'text-white/65 hover:bg-white/5 hover:text-white'}`}>
           {({ isActive }) => (
             <>
-              {isActive && <motion.span layoutId="menu-ativo" className="absolute inset-0 rounded-xl bg-white/10 ring-1 ring-white/10" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
+              {isActive && (movel ? <span className="absolute inset-0 rounded-xl bg-white/10 ring-1 ring-white/10" /> : <motion.span layoutId="menu-ativo" className="absolute inset-0 rounded-xl bg-white/10 ring-1 ring-white/10" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />)}
               <span className="relative"><Icone nome={ic} /></span>
               <span className="relative">{txt}</span>
               {isActive && <span className="relative ml-auto h-1.5 w-1.5 rounded-full bg-laranja" />}
@@ -66,7 +67,7 @@ export default function Layout() {
       <aside className="sticky top-0 hidden h-screen flex-col justify-between bg-marinho-950 p-5 lg:flex">
         <div>
           <img src={logo('logo-construsind-noite')} alt="Construsind 2027" className="mb-8 h-10 w-auto" />
-          {nav}
+          {nav(false)}
         </div>
         {rodape}
       </aside>
@@ -75,16 +76,11 @@ export default function Layout() {
         <img src={logo('logo-construsind-noite')} alt="Construsind 2027" className="h-8 w-auto" />
         <button onClick={() => setMenu(true)} className="rounded-lg px-3 py-2 text-white ring-1 ring-white/20" aria-label="Abrir menu">Menu</button>
       </header>
-      <AnimatePresence>
-        {menu && (
-          <motion.div className="fixed inset-0 z-50 bg-black/40 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMenu(false)}>
-            <motion.aside initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={{ type: 'spring', stiffness: 300, damping: 32 }}
-              className="flex h-full w-72 flex-col justify-between bg-marinho-950 p-5" onClick={(e) => e.stopPropagation()}>
-              <div><img src={logo('logo-construsind-noite')} alt="" className="mb-8 h-9 w-auto" />{nav}</div>{rodape}
-            </motion.aside>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className={`fixed inset-0 z-50 bg-black/40 transition-opacity duration-300 lg:hidden ${menu ? 'opacity-100' : 'pointer-events-none opacity-0'}`} onClick={() => setMenu(false)} aria-hidden={!menu}>
+        <aside className={`flex h-full w-72 flex-col justify-between bg-marinho-950 p-5 transition-transform duration-300 ease-out ${menu ? 'translate-x-0' : '-translate-x-full'}`} onClick={(e) => e.stopPropagation()}>
+          <div><img src={logo('logo-construsind-noite')} alt="" className="mb-8 h-9 w-auto" />{nav(true)}</div>{rodape}
+        </aside>
+      </div>
 
       <main className="min-w-0 px-4 py-6 sm:px-8 sm:py-8">
         <AnimatePresence mode="wait">
