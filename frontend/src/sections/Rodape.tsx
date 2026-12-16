@@ -36,6 +36,7 @@ export default function Rodape() {
             {[['cotas', 'Cotas'], ['programacao', 'Programação'], ['contato', 'Contato']].map(([id, t]) => (
               <button key={id} onClick={() => irPara(id)} className="hover:underline">{t}</button>
             ))}
+            <a href="/privacidade" className="hover:underline">Privacidade</a>
             <a href={import.meta.env.VITE_PAINEL_URL || '/login'} className="hover:underline">Área do expositor</a>
           </div>
         </div>

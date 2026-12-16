@@ -178,7 +178,7 @@ def pdf_contrato(p: dict, edicao: dict, meios: dict, parcelas: list[dict], numer
     parc_txt = "\n".join(f"  - {x['descricao']}: {brl(x['valor'])}, vencimento em {data_br(x['vencimento'])}, via {meios.get(x['meio'], x['meio'])}" for x in parcelas)
 
     _clausula(pdf, "PARTES", (
-        "CONTRATADA: SINDUSCON OESTE RN, realizador da Construsind, inscrito no CNPJ sob o nº ____________________, "
+        "CONTRATADA: SINDICATO DAS INDÚSTRIAS DA CONSTRUÇÃO CIVIL DE MOSSORÓ (SINDUSCON OESTE RN), realizador da Construsind, inscrito no CNPJ sob o nº 40.772.410/0001-75, "
         "com sede em ______________________________, Mossoró/RN, neste ato representado na forma de seu estatuto.\n"
         f"CONTRATANTE: {ex['razao_social']}, inscrita no {'CNPJ' if ex['tipo_pessoa'] == 'pj' else 'CPF'} sob o nº {doc_fmt(ex.get('documento')) or '____________'}, "
         f"com endereço em {endereco or '______________________________'}"

@@ -79,7 +79,7 @@ export function Contatos() {
   const acao = async (fn: () => Promise<unknown>, ok: string) => { try { await fn(); aviso(ok); recarregar(); } catch (e: any) { aviso(e.message, 'erro'); } };
   return (
     <>
-      <Titulo sub="Quem pediu contato ou reserva pela landing page.">Contatos do site</Titulo>
+      <Titulo sub="Quem pediu contato ou reserva pela landing page." acoes={ehAdmin(usuario) && <Botao variante="secundario" title="Política de privacidade: contatos que não viraram expositor são apagados 12 meses depois" onClick={() => { if (window.confirm('Apagar os dados pessoais dos contatos com mais de 12 meses que não viraram expositor? Isso não pode ser desfeito.')) api<any>('/leads/anonimizar-antigos', { corpo: {} }).then((r) => { aviso(r.quantidade ? `${r.quantidade} contato(s) antigo(s) apagado(s).` : 'Nenhum contato com mais de 12 meses para apagar.'); recarregar(); }).catch((e) => aviso(e.message, 'erro')); }}>Limpar contatos antigos (LGPD)</Botao>}>Contatos do site</Titulo>
       <div className="mb-4 flex flex-wrap gap-2">
         <button onClick={() => setSoPlanta((v) => !v)} className={`rounded-full px-4 py-2 text-sm font-semibold ${soPlanta ? 'bg-[#25D366] text-white' : 'bg-white text-[#128C4A] ring-1 ring-[#25D366]/40'}`}>Reservas pela planta</button>
         {[['', 'Todos'], ['novo', 'Novos'], ['em_contato', 'Em contato'], ['convertido', 'Viraram expositor'], ['descartado', 'Descartados']].map(([v, t]) => (
@@ -93,7 +93,7 @@ export function Contatos() {
             <Cartao key={l.id} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
               <div>
                 <div className="flex flex-wrap items-center gap-2"><strong className="font-display text-lg text-marinho">{l.empresa === 'Não informada' ? l.nome : l.empresa}</strong><Selo s={l.status} />{(l.mensagem || '').startsWith(MARCA_PLANTA) && <span className="rounded-full bg-[#25D366]/15 px-2.5 py-0.5 text-xs font-semibold text-[#128C4A]">Reserva pela planta · WhatsApp</span>}<span className="rounded-full bg-creme px-2.5 py-0.5 text-xs">{l.perfil === 'instituicao' ? 'Instituição' : 'Expositor'} · cota {l.cota_interesse === 'indefinida' ? 'a definir' : l.cota_interesse}</span></div>
-                <p className="mt-1 text-[15px]">{l.nome} · <a className="text-marinho underline" href={`https://wa.me/55${l.telefone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">{l.telefone}</a>{l.email ? ` · ${l.email}` : ''}</p>
+                <p className="mt-1 text-[15px]">{l.nome} · {l.telefone ? <a className="text-marinho underline" href={`https://wa.me/55${l.telefone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">{l.telefone}</a> : 'sem telefone'}{l.email ? ` · ${l.email}` : ''}</p>
                 {l.mensagem && <p className="mt-1 text-sm text-tinta/60">“{l.mensagem.replace(MARCA_PLANTA, '').trim()}”</p>}
                 <p className="mt-1 text-xs text-tinta/45">{dataHoraBr(l.criado_em)} · protocolo {l.protocolo}{l.corretor_nome ? ` · com ${l.corretor_nome}` : ''}</p>
               </div>
@@ -103,6 +103,9 @@ export function Contatos() {
                   {l.corretor_id && l.status !== 'convertido' && <Botao onClick={() => setConverter(l)}>Virar expositor</Botao>}
                   {l.status !== 'descartado' && l.status !== 'convertido' && (l.corretor_id === usuario?.id || ehAdmin(usuario)) && (
                     <Botao variante="fantasma" onClick={() => acao(() => api(`/leads/${l.id}`, { metodo: 'PATCH', corpo: { status: 'descartado' } }), 'Contato descartado.')}>Descartar</Botao>
+                  )}
+                  {ehAdmin(usuario) && l.nome !== 'Dados apagados (LGPD)' && (
+                    <Botao variante="fantasma" className="text-red-700" title="Use quando a pessoa pedir para apagar os dados dela" onClick={() => { if (window.confirm(`Apagar os dados pessoais de ${l.nome}? Fica só o registro sem identificação. Isso não pode ser desfeito.`)) acao(() => api(`/leads/${l.id}/anonimizar`, { corpo: {} }), 'Dados pessoais apagados.'); }}>Apagar dados (LGPD)</Botao>
                   )}
                 </div>
               )}

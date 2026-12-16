@@ -132,6 +132,42 @@ def assumir_lead(lid: str, u=Depends(exigir("corretor", "admin")), db=Depends(ge
     return {"ok": True}
 
 
+ANONIMO = {"nome": "Dados apagados (LGPD)", "empresa": "Dados apagados (LGPD)", "telefone": "", "email": "", "mensagem": "",
+           "ip_hash": None, "user_agent": ""}
+
+
+def _apagar_lead(db, lid: str):
+    db.table("leads").update(ANONIMO).eq("id", lid).execute()
+    try:  # o histórico também citava nome e empresa
+        db.table("logs_auditoria").update({"descricao": "Contato do site (dados pessoais apagados - LGPD)", "detalhes": {}}) \
+            .eq("entidade", "leads").eq("entidade_id", lid).execute()
+    except Exception:
+        pass
+
+
+@router.post("/leads/{lid}/anonimizar")
+def anonimizar_lead(lid: str, u=Depends(exigir("admin")), db=Depends(get_db)):
+    """Pedido do titular (LGPD art. 18): apaga os dados pessoais do contato e mantém só o registro sem identificação."""
+    lead = um(db, "leads", lid, "Contato não encontrado.")
+    _apagar_lead(db, lid)
+    registrar(db, u, "editar", "leads", lid, f"Apagou os dados pessoais do contato {lead['protocolo']} (LGPD)")
+    return {"ok": True}
+
+
+@router.post("/leads/anonimizar-antigos")
+def anonimizar_antigos(u=Depends(exigir("admin")), db=Depends(get_db)):
+    """Política de retenção: contatos que não viraram expositor são apagados 12 meses depois de chegarem."""
+    from datetime import datetime, timedelta, timezone
+    limite = (datetime.now(timezone.utc) - timedelta(days=365)).isoformat()
+    rows = db.table("leads").select("id,status,nome").lt("criado_em", limite).execute().data
+    alvo = [r["id"] for r in rows if r["status"] != "convertido" and r["nome"] != ANONIMO["nome"]]
+    for lid in alvo:
+        _apagar_lead(db, lid)
+    if alvo:
+        registrar(db, u, "editar", "leads", None, f"Apagou os dados de {len(alvo)} contato(s) com mais de 12 meses (LGPD)")
+    return {"ok": True, "quantidade": len(alvo)}
+
+
 @router.patch("/leads/{lid}")
 def editar_lead(lid: str, body: LeadUpd, u=Depends(usuario_atual), db=Depends(get_db)):
     so_leitura(u)

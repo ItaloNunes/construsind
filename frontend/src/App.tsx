@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Landing from './Landing';
+import Privacidade from './Privacidade';
 import { ProvedorSessao } from './painel/sessao';
 import { Carregando, ProvedorAvisos } from './painel/ui';
 
@@ -29,6 +30,7 @@ export default function App() {
     <BrowserRouter basename={import.meta.env.BASE_URL.startsWith('/') ? import.meta.env.BASE_URL : '/'}>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/privacidade" element={<Privacidade />} />
         <Route path="*" element={
           <ProvedorAvisos>
             <ProvedorSessao>

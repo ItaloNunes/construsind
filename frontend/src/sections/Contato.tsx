@@ -156,7 +156,7 @@ export default function Contato({ escolha }: { escolha: Escolha | null }) {
                       {estado === 'enviando' ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Seta className="h-5 w-5" />}
                     </span>
                   </button>
-                  <p className="text-center text-xs text-white/45">Usamos seus dados só para falar sobre a sua participação na feira.</p>
+                  <p className="text-center text-xs text-white/45">Usamos seus dados só para falar sobre a sua participação na feira. <a href="/privacidade" target="_blank" className="underline hover:text-white">Política de privacidade</a></p>
                 </motion.form>
               )}
             </>
