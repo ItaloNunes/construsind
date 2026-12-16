@@ -2,6 +2,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import { AMPLIFICACAO, JORNADA } from '../data/feira';
 import { img } from '../lib/formato';
+import { irPara } from '../lib/hooks';
 import { EASE, Revelar, Rotulo, TituloMascara } from '../components/ui';
 
 export function Amplificacao() {
@@ -29,19 +30,26 @@ export function Amplificacao() {
           </div>
           <div>
             <Revelar><p className="text-lg text-white/70">A presença da sua marca começa antes da feira. O plano de mídia leva o seu nome para a cidade, a imprensa e as telas:</p></Revelar>
-            <motion.ul className="mt-8 grid gap-3 sm:grid-cols-2" initial="o" whileInView="v" viewport={{ once: true, margin: '-60px' }} variants={{ o: {}, v: { transition: { staggerChildren: 0.06 } } }}>
+            <motion.ul className="mt-8 grid border-t border-white/10 sm:grid-cols-2 sm:gap-x-8" initial="o" whileInView="v" viewport={{ once: true, margin: '-60px' }} variants={{ o: {}, v: { transition: { staggerChildren: 0.06 } } }}>
               {AMPLIFICACAO.map((a) => (
                 <motion.li
                   key={a.titulo}
-                  variants={{ o: { opacity: 0, y: 18 }, v: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}
-                  whileHover={{ y: -4 }}
-                  className="rounded-2xl bg-white/[.04] p-5 ring-1 ring-white/10 transition-colors hover:bg-white/[.08]"
+                  variants={{ o: { opacity: 0, y: 12 }, v: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}
+                  className="flex gap-3 border-b border-white/10 py-4"
                 >
-                  <p className="font-display text-lg font-semibold">{a.titulo}</p>
-                  <p className="mt-1 text-sm text-white/55">{a.texto}</p>
+                  <svg viewBox="0 0 20 20" className="mt-1 h-4 w-4 flex-none text-laranja" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M4 10.5l4 4 8-9" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  <div>
+                    <p className="font-semibold">{a.titulo}</p>
+                    <p className="mt-0.5 text-sm text-white/55">{a.texto}</p>
+                  </div>
                 </motion.li>
               ))}
             </motion.ul>
+            <Revelar atraso={0.1}>
+              <button type="button" onClick={() => irPara('cotas')} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-laranja px-6 font-semibold text-white transition hover:bg-laranja-600">
+                Ver o que cada cota inclui <span aria-hidden="true">→</span>
+              </button>
+            </Revelar>
           </div>
         </div>
       </div>
