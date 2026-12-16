@@ -5,11 +5,11 @@ import { irPara } from '../lib/hooks';
 import { EASE } from './ui';
 
 const LINKS = [
-  ['feira', 'A feira'],
-  ['numeros', 'Números'],
   ['programacao', 'Programação'],
+  ['numeros', 'Resultados'],
   ['planta', 'Planta'],
   ['cotas', 'Cotas'],
+  ['feira', 'A feira'],
 ] as const;
 
 export default function Navegacao({ onLogo }: { onLogo?: () => void }) {

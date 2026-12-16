@@ -30,7 +30,7 @@ export function Historia() {
   const rot = useTransform(scrollYProgress, [0, 1], [-4, 3]);
 
   return (
-    <section id="feira" className="relative overflow-hidden bg-marinho-900 text-white">
+    <section className="relative overflow-hidden bg-marinho-900 text-white">
       <div ref={ref} className="mx-auto grid max-w-conteudo gap-14 px-5 py-24 sm:px-8 md:grid-cols-[1.05fr_1fr] md:py-32">
         <div className="flex flex-col justify-center">
           <Revelar><Rotulo claro>A {FEIRA.edicao} começa agora</Rotulo></Revelar>
@@ -77,7 +77,7 @@ export function Historia() {
 export function Dimensoes() {
   const [ativa, setAtiva] = useState(0);
   return (
-    <section className="bg-creme text-tinta">
+    <section id="feira" className="bg-white text-tinta">
       <div className="mx-auto grid max-w-conteudo grid-cols-1 gap-12 px-5 py-24 sm:px-8 md:grid-cols-2 md:py-32">
         <div className="min-w-0">
           <Revelar><Rotulo>Muito além de exposição</Rotulo></Revelar>

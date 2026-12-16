@@ -4,12 +4,11 @@ import { useState } from 'react';
 import Abertura from './components/Abertura';
 import Navegacao from './components/Navegacao';
 import Hero from './sections/Hero';
-import { Dimensoes, Faixa, Historia } from './sections/Feira';
-import { Crescimento, Pesquisa, Rodada, Tamanho2026 } from './sections/Numeros';
+import { Dimensoes, Faixa } from './sections/Feira';
+import { Resultados } from './sections/Numeros';
 import Planta from './sections/Planta';
 import Programacao from './sections/Programacao';
 import Cotas, { type Escolha } from './sections/Cotas';
-import { Amplificacao, Ciencia, Cultura } from './sections/Marca';
 import Galeria from './sections/Galeria';
 import Contato from './sections/Contato';
 import Rodape from './sections/Rodape';
@@ -34,17 +33,10 @@ export default function Landing() {
         <Hero key={`hero-${rodada}`} />
         <Faixa />
         <Programacao />
-        <Historia />
-        <Crescimento />
-        <Tamanho2026 />
-        <Pesquisa />
-        <Rodada />
-        <Dimensoes />
+        <Resultados />
         <Planta />
-        <Ciencia />
         <Cotas onEscolher={escolher} />
-        <Amplificacao />
-        <Cultura />
+        <Dimensoes />
         <Galeria />
         <Contato escolha={escolha} />
       </main>

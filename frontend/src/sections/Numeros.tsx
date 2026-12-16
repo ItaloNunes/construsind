@@ -160,3 +160,48 @@ export function Rodada() {
     </section>
   );
 }
+
+export function Resultados() {
+  return (
+    <section id="numeros" className="bg-creme text-tinta">
+      <div className="mx-auto max-w-conteudo px-5 py-20 sm:px-8 md:py-28">
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
+          <div>
+            <Revelar><Rotulo>Resultados da edição 2026</Rotulo></Revelar>
+            <TituloMascara texto={'Em 2026, a feira\nmudou de patamar.'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em] text-marinho" />
+          </div>
+          <Revelar atraso={0.1}><p className="text-lg text-tinta/70 lg:pb-2">A 3ª edição chega maior: área externa na Rua Dracon de Albuquerque e uma Arena Científica nova.</p></Revelar>
+        </div>
+        <div className="mt-12 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+          <div className="border-t border-marinho/10">
+            {CRESCIMENTO.map((_, i) => <BarraComparativa key={i} i={i} />)}
+          </div>
+          <div className="flex flex-col gap-4">
+            <Revelar className="rounded-3xl bg-marinho p-7 text-white">
+              <p className="text-sm font-semibold uppercase tracking-wider text-white/60">Rodada de negócios 2026</p>
+              <p className="mt-3 font-display text-[clamp(32px,4vw,48px)] font-bold leading-none tracking-[-0.02em] text-laranja"><Contador valor={RODADA.valor} fmt="brl" duracao={2.2} /></p>
+              <p className="mt-2 text-white/70">em negócios fechados e encaminhados</p>
+              <div className="mt-6 grid grid-cols-3 gap-4 border-t border-white/15 pt-5">
+                {[[RODADA.reunioes, 'reuniões'], [RODADA.ancoras, 'empresas âncoras'], [RODADA.fornecedores, 'fornecedores']].map(([v, r]) => (
+                  <div key={r as string}><p className="font-display text-3xl font-semibold"><Contador valor={v as number} /></p><p className="text-xs text-white/60">{r}</p></div>
+                ))}
+              </div>
+            </Revelar>
+            <Revelar atraso={0.1} className="rounded-3xl bg-white p-7 ring-1 ring-marinho/10">
+              <p className="text-sm font-semibold uppercase tracking-wider text-tinta/50">O que disseram os expositores</p>
+              <ul className="mt-4 space-y-4">
+                {PESQUISA.map((p) => (
+                  <li key={p.titulo} className="flex items-baseline gap-4">
+                    <span className="w-16 flex-none font-display text-3xl font-semibold text-marinho">{p.pct}%</span>
+                    <span className="text-[15px] leading-snug text-tinta/70">{p.texto}</span>
+                  </li>
+                ))}
+              </ul>
+            </Revelar>
+          </div>
+        </div>
+        <p className="mt-8 text-xs text-tinta/45">Fonte: apuração da Construsind 2026 com expositores e participantes da rodada. Vendas informadas por 16 participantes.</p>
+      </div>
+    </section>
+  );
+}
