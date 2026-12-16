@@ -13,7 +13,7 @@ export default function Rodape() {
             <p className="mt-1 max-w-sm text-white/90">{FEIRA.datas}, {FEIRA.local}, {FEIRA.cidade}.</p>
           </div>
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/80">Realização</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/80">Realização e comercialização</p>
             <img src="/logos/sinduscon-filiacoes-branco.png" alt="Sinduscon Oeste RN, filiado à FIERN e à CBIC" className="mt-4 h-28 w-auto" loading="lazy" />
           </div>
           <div>
@@ -26,8 +26,8 @@ export default function Rodape() {
         <div className="mt-14 flex flex-col gap-4 border-t border-white/25 pt-6 text-sm text-white/85 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <span>© 2027 Construsind · Sinduscon Oeste RN</span>
-            <span className="flex items-center gap-2 text-xs text-white/60">Comercialização <img src={logo("logo-personal-branco")} alt="Personal Marketing" className="h-5 w-auto opacity-70" loading="lazy" /></span>
-            <span className="text-xs text-white/60">Desenvolvimento Ítalo Nunes</span>
+            <img src={logo("logo-personal-branco")} alt="Personal Marketing" className="h-4 w-auto opacity-50" loading="lazy" />
+            <img src="/logos/italo-nunes-branco.png" alt="Ítalo Nunes" className="h-3.5 w-auto opacity-50" loading="lazy" />
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             {[['cotas', 'Cotas'], ['programacao', 'Programação'], ['contato', 'Contato']].map(([id, t]) => (

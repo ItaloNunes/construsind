@@ -91,7 +91,7 @@ export default function Contato({ escolha }: { escolha: Escolha | null }) {
             <dl className="mt-12 space-y-6 border-t border-white/10 pt-8">
               <div><dt className="text-sm text-white/50">Quando</dt><dd className="font-display text-2xl font-semibold text-laranja">{FEIRA.datas}</dd></div>
               <div><dt className="text-sm text-white/50">Onde</dt><dd className="font-display text-2xl font-semibold">{FEIRA.local} · {FEIRA.cidade}</dd></div>
-              <div><dt className="text-sm text-white/50">Comercialização</dt><dd className="text-lg">{FEIRA.comercializacao}</dd></div>
+              <div><dt className="text-sm text-white/50">Realização e comercialização</dt><dd className="text-lg">{FEIRA.comercializacao}</dd></div>
             </dl>
           </Revelar>
         </div>

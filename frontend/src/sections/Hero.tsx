@@ -60,7 +60,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
           className="mb-4 flex items-center gap-3 font-display text-[clamp(14px,1.6vw,19px)] font-semibold uppercase tracking-[0.12em] text-laranja"
         >
-          <span className="h-0.5 w-10 bg-laranja" />Feira da Construção Civil do Oeste Potiguar
+          <span className="h-0.5 w-10 bg-laranja" />Construsind 2027 · Feira da Construção Civil do Oeste Potiguar
         </motion.p>
         <TituloMascara
           as="h1"

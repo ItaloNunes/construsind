@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { api } from './api';
 
 export const brl = (v: number | string | null | undefined) =>
@@ -165,9 +165,20 @@ export function Erro({ msg }: { msg: string }) {
 }
 
 export function Tabela({ cab, children }: { cab: string[]; children: ReactNode }) {
+  // No celular, cada linha vira um cartão: o nome da coluna aparece ao lado de cada valor.
+  const ref = useRef<HTMLTableElement>(null);
+  useEffect(() => {
+    const t = ref.current;
+    if (!t) return;
+    const rotular = () => t.querySelectorAll('tbody tr').forEach((tr) => tr.querySelectorAll(':scope > td').forEach((td, i) => td.setAttribute('data-l', cab[i] || '')));
+    rotular();
+    const ob = new MutationObserver(rotular);
+    ob.observe(t, { childList: true, subtree: true });
+    return () => ob.disconnect();
+  }, [cab]);
   return (
-    <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-marinho/10">
-      <table className="w-full min-w-[640px] text-left text-[15px]">
+    <div className="tabela-pilha overflow-x-auto rounded-2xl bg-white ring-1 ring-marinho/10">
+      <table ref={ref} className="w-full text-left text-[15px] sm:min-w-[640px]">
         <thead><tr className="border-b border-marinho/10 text-xs font-semibold text-tinta/55">{cab.map((c) => <th key={c} className="px-4 py-3">{c}</th>)}</tr></thead>
         <tbody className="divide-y divide-marinho/5">{children}</tbody>
       </table>

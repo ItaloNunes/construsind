@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
-import { COTAS, type Cota } from '../data/feira';
+import { COTAS, FEIRA, type Cota } from '../data/feira';
 import { reaisCurto } from '../lib/formato';
 import { Check, EASE, Revelar, Rotulo, Seta, TituloMascara } from '../components/ui';
 
@@ -24,7 +24,7 @@ function Comparativo({ perfil, onEscolher }: { perfil: Perfil; onEscolher: (e: E
   const col = 'w-[84px] sm:w-[220px] flex-none';
 
   return (
-    <motion.div key={perfil} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.5, ease: EASE }} className={`overflow-hidden rounded-[28px] bg-white ring-1 ring-marinho/10 ${perfil === 'expositores' ? 'rounded-tl-none' : 'rounded-tr-none'}`}>
+    <motion.div key={perfil} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.5, ease: EASE }} className={`overflow-hidden rounded-[28px] bg-white ring-1 ring-marinho/10 ${perfil === 'expositores' ? 'rounded-tl-none' : ''}`}>
       <div className="border-b border-marinho/10 px-4 py-4 sm:px-6">
         <p className="font-display text-lg font-semibold text-marinho sm:text-xl">Planos para {COTAS[perfil].titulo.toLowerCase()}</p>
         <p className="mt-0.5 text-sm text-tinta/60">{COTAS[perfil].quem}</p>
@@ -83,38 +83,80 @@ function Comparativo({ perfil, onEscolher }: { perfil: Perfil; onEscolher: (e: E
   );
 }
 
+const BENEFICIOS_ASSOCIADO = [
+  'Valor exclusivo, bem abaixo da tabela de expositores',
+  'Prioridade na escolha do estande na planta',
+  'Pagamento facilitado e condições combinadas direto com o Sinduscon',
+  'Marca identificada como associada nos canais da feira',
+  'Participação na Rodada de Negócios',
+  'Acesso à programação técnica da Arena Científica',
+];
+
+function Associado() {
+  const texto = 'Olá! Sou associado do Sinduscon Oeste RN e quero conhecer as condições especiais para expor na Construsind 2027.';
+  return (
+    <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.5, ease: EASE }} className="overflow-hidden rounded-[28px] rounded-tr-none bg-white text-marinho ring-1 ring-marinho/10">
+      <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        <div>
+          <span className="inline-flex rounded-full bg-laranja px-3 py-1 text-xs font-semibold uppercase tracking-wider">Exclusivo para associados</span>
+          <h3 className="mt-4 font-display text-[clamp(26px,3.4vw,40px)] font-semibold leading-tight">Associado do Sinduscon Oeste RN tem condição especial.</h3>
+          <p className="mt-3 max-w-xl text-tinta/70">O valor para associados não é divulgado no site. Fale com a organização, diga que é associado e receba a proposta.</p>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+            {BENEFICIOS_ASSOCIADO.map((b) => (
+              <li key={b} className="flex gap-3 text-[15px] leading-snug text-tinta">
+                <span className="mt-0.5 grid h-5 w-5 flex-none place-items-center rounded-full bg-laranja"><svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="white" strokeWidth="3.5" strokeLinecap="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+                {b}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-3xl bg-marinho p-6 text-center text-white sm:p-8">
+          <img src="/logos/sinduscon-filiacoes-branco.png" alt="Sinduscon Oeste RN" className="mx-auto h-24 w-auto" loading="lazy" />
+          <p className="mt-5 font-display text-xl font-semibold">É associado?</p>
+          <p className="mt-1 text-sm text-white/70">Chame no WhatsApp e informe sua empresa.</p>
+          <a href={`https://wa.me/${FEIRA.whatsapp}?text=${encodeURIComponent(texto)}`} target="_blank" rel="noreferrer" className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-base font-semibold text-white transition hover:brightness-95">
+            Sou associado
+            <Seta className="h-4 w-4" />
+          </a>
+          <p className="mt-3 text-xs text-white/55">{FEIRA.atendimento}</p>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
 export default function Cotas({ onEscolher }: { onEscolher: (e: Escolha) => void }) {
-  const [perfil, setPerfil] = useState<Perfil>('expositores');
+  const [perfil, setPerfil] = useState<Perfil | 'associado'>('expositores');
   return (
     <section id="cotas" className="relative bg-creme text-tinta">
       <div className="mx-auto max-w-conteudo px-5 py-24 sm:px-8 md:py-32">
         <Revelar><Rotulo>Escolha sua presença</Rotulo></Revelar>
-        <TituloMascara texto={'Duas formas de\nconstruir protagonismo'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em] text-marinho" />
+        <TituloMascara texto={'Escolha como\nparticipar'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em] text-marinho" />
 
         <p className="mt-10 font-display text-lg font-semibold text-marinho sm:text-xl">Você vai participar como:</p>
 
         {/* Abas grudadas na tabela: a aba ativa é da mesma cor do painel (NN/g: a aba deve estar conectada ao conteúdo que controla). */}
         <div className="relative mt-4">
-          <div className="grid grid-cols-2 gap-2 sm:gap-3" role="tablist" aria-label="Tipo de participação">
-            {PERFIS.map((p) => {
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-3" role="tablist" aria-label="Tipo de participação">
+            {[...PERFIS, 'associado' as const].map((p) => {
               const ativo = perfil === p;
-              const menor = Math.min(...COTAS[p].cotas.map((c) => c.valor));
+              const menor = p === 'associado' ? 0 : Math.min(...COTAS[p].cotas.map((c) => c.valor));
               return (
                 <button
                   key={p} id={`aba-${p}`} role="tab" aria-selected={ativo} aria-controls="painel-cotas" onClick={() => setPerfil(p)}
-                  className={`group relative flex items-center gap-3 rounded-t-[22px] px-3 pb-4 pt-4 text-left transition sm:gap-4 sm:px-6 sm:pb-5 sm:pt-5 ${ativo ? 'z-10 -mb-px bg-white text-marinho shadow-[0_-12px_30px_-18px_rgba(11,31,85,.35)] ring-1 ring-marinho/10 [clip-path:inset(-40px_-40px_0_-40px)]' : 'mb-2 rounded-b-[22px] bg-marinho text-white hover:bg-marinho-700'}`}
+                  className={`group relative flex items-center gap-2 rounded-t-[18px] px-2.5 pb-4 pt-4 sm:rounded-t-[22px] text-left transition sm:gap-4 sm:px-6 sm:pb-5 sm:pt-5 ${ativo ? 'z-10 -mb-px bg-white text-marinho shadow-[0_-12px_30px_-18px_rgba(11,31,85,.35)] ring-1 ring-marinho/10 [clip-path:inset(-40px_-40px_0_-40px)]' : 'mb-2 rounded-b-[22px] bg-marinho text-white hover:bg-marinho-700'}`}
                 >
                   {ativo && <span className="absolute inset-x-5 top-0 h-1 rounded-b bg-laranja" />}
-                  <span className={`hidden h-11 w-11 flex-none place-items-center rounded-2xl sm:grid ${ativo ? 'bg-laranja text-white' : 'bg-white/10 text-white'}`}><Icone perfil={p} /></span>
+                  <span className={`hidden h-11 w-11 flex-none place-items-center rounded-2xl sm:grid ${ativo ? 'bg-laranja text-white' : 'bg-white/10 text-white'}`}>{p === 'associado' ? <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" /></svg> : <Icone perfil={p} />}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-display text-[17px] font-semibold leading-tight sm:text-xl">{p === 'expositores' ? 'Empresa' : 'Instituição'}</span>
-                    <span className={`mt-0.5 block whitespace-nowrap text-[11px] sm:text-sm ${ativo ? 'text-tinta/55' : 'text-white/65'}`}><span className="hidden sm:inline">{p === 'expositores' ? 'expositora' : 'parceira'} · </span>a partir de {reaisCurto(menor)}</span>
+                    <span className="block font-display text-[17px] font-semibold leading-tight sm:text-xl">{p === 'expositores' ? 'Empresa' : p === 'instituicoes' ? 'Instituição' : 'Associado'}</span>
+                    <span className={`mt-0.5 block truncate text-[11px] sm:text-sm ${ativo ? 'text-tinta/55' : 'text-white/65'}`}>{p === 'associado' ? <>Sinduscon<span className="hidden sm:inline"> · condição especial</span></> : <><span className="hidden sm:inline">{p === 'expositores' ? 'expositora' : 'parceira'} · </span><span className="sm:hidden">desde </span><span className="hidden sm:inline">a partir de </span>{reaisCurto(menor)}</>}</span>
                   </span>
                   {ativo ? (
                     <span className="hidden rounded-full bg-laranja/[0.12] px-2.5 py-1 text-[11px] font-semibold text-laranja-600 sm:inline">Vendo agora</span>
                   ) : (
                     <span className="flex flex-none items-center gap-1 text-xs font-semibold text-laranja-400 sm:text-sm">
-                      <span className="hidden sm:inline">Ver planos</span>
+                      <span className="hidden lg:inline">{p === 'associado' ? 'Ver condição' : 'Ver planos'}</span>
                       <motion.span animate={{ x: [0, 4, 0] }} transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}><Seta className="h-4 w-4" /></motion.span>
                     </span>
                   )}
@@ -124,7 +166,7 @@ export default function Cotas({ onEscolher }: { onEscolher: (e: Escolha) => void
           </div>
           <div id="painel-cotas" role="tabpanel" aria-labelledby={`aba-${perfil}`}>
             <AnimatePresence mode="wait">
-              <Comparativo key={perfil} perfil={perfil} onEscolher={onEscolher} />
+              {perfil === 'associado' ? <Associado key="associado" /> : <Comparativo key={perfil} perfil={perfil} onEscolher={onEscolher} />}
             </AnimatePresence>
           </div>
         </div>

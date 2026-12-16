@@ -24,3 +24,14 @@
 
 @keyframes marquee { to { transform: translateX(-50%); } }
 
+
+/* Tabelas do painel: no celular cada linha vira um cartão com o nome da coluna ao lado do valor. */
+@media (max-width: 639px) {
+  .tabela-pilha thead { display: none; }
+  .tabela-pilha tbody tr { display: block; padding: 10px 4px; }
+  .tabela-pilha tbody td { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; padding: 5px 14px !important; text-align: right; white-space: normal !important; }
+  .tabela-pilha tbody td::before { content: attr(data-l); flex: none; max-width: 42%; text-align: left; font-size: 12px; font-weight: 600; color: rgb(20 26 51 / .5); }
+  .tabela-pilha tbody td[data-l=""]::before { content: none; }
+  .tabela-pilha tbody td[data-l=""] { justify-content: flex-end; }
+  .tabela-pilha tbody td:empty { display: none; }
+}
