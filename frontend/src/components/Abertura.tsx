@@ -8,7 +8,7 @@ export default function Abertura() {
   const [visivel, setVisivel] = useState(true);
   useEffect(() => {
     document.documentElement.style.overflow = 'hidden';
-    const t = setTimeout(() => { setVisivel(false); document.documentElement.style.overflow = ''; }, 1900);
+    const t = setTimeout(() => { setVisivel(false); document.documentElement.style.overflow = ''; }, 2700);
     return () => { clearTimeout(t); document.documentElement.style.overflow = ''; };
   }, []);
 
@@ -32,6 +32,19 @@ export default function Abertura() {
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               transition={{ duration: 0.9, delay: 0.7, ease: EASE }}
             />
+            <motion.p
+              className="mt-5 text-center font-display text-[clamp(15px,2.6vw,22px)] font-semibold uppercase tracking-[0.08em] text-white"
+              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 1.05, ease: EASE }}
+            >
+              Feira da Construção Civil <span className="text-laranja">do Oeste Potiguar</span>
+            </motion.p>
+            <motion.div
+              className="mt-8 flex flex-col items-center gap-2"
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7, delay: 1.4, ease: EASE }}
+            >
+              <span className="text-[11px] uppercase tracking-[0.25em] text-white/50">Realização</span>
+              <img src="/logos/sinduscon-filiacoes-branco.png" alt="Sinduscon Oeste RN, filiado à FIERN e à CBIC" className="h-20 w-auto sm:h-24" />
+            </motion.div>
           </div>
         </motion.div>
       )}

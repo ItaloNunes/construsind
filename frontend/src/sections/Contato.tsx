@@ -46,6 +46,12 @@ export default function Contato({ escolha }: { escolha: Escolha | null }) {
   const [protocolo, setProtocolo] = useState('');
   const [falha, setFalha] = useState('');
   const inicio = useRef(Date.now());
+  const [estandes, setEstandes] = useState<string[]>([]);
+  useEffect(() => {
+    const f = (e: Event) => { setEstandes((e as CustomEvent<string[]>).detail); setF((v) => ({ ...v, perfil: 'expositor' })); };
+    window.addEventListener('cs:estandes', f);
+    return () => window.removeEventListener('cs:estandes', f);
+  }, []);
 
   useEffect(() => {
     if (!escolha) return;
@@ -60,7 +66,8 @@ export default function Contato({ escolha }: { escolha: Escolha | null }) {
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
     setFalha('');
-    const lead: Lead = { ...f, tempo_ms: Date.now() - inicio.current };
+    const pre = estandes.length ? `Reserva solicitada: estande${estandes.length > 1 ? 's' : ''} ${estandes.join(', ')}. ` : '';
+    const lead: Lead = { ...f, mensagem: (pre + f.mensagem).trim(), tempo_ms: Date.now() - inicio.current };
     const er = validar(lead);
     setErros(er);
     if (Object.keys(er).length) return;
@@ -70,7 +77,7 @@ export default function Contato({ escolha }: { escolha: Escolha | null }) {
     else { setFalha(r.erro); setEstado('livre'); }
   };
 
-  const novo = () => { setF(VAZIO); setEstado('livre'); inicio.current = Date.now(); };
+  const novo = () => { setEstandes([]); setF(VAZIO); setEstado('livre'); inicio.current = Date.now(); };
 
   return (
     <section id="contato" className="relative overflow-hidden bg-marinho-950 text-white">
@@ -128,6 +135,12 @@ export default function Contato({ escolha }: { escolha: Escolha | null }) {
                     <p className="mb-2 text-sm font-medium text-white/80">Cota de interesse</p>
                     <Opcoes nome="cota" valor={f.cota} onChange={(v) => mudar('cota', v)} opcoes={[['ouro', 'Ouro'], ['prata', 'Prata'], ['indefinida', 'Ainda não sei']]} />
                   </div>
+                  {estandes.length > 0 && (
+                    <div className="rounded-2xl bg-emerald-500/10 p-4 ring-1 ring-emerald-400/30">
+                      <p className="text-sm font-medium text-white/80">Estande{estandes.length > 1 ? 's' : ''} para reserva</p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">{estandes.map((c) => <button type="button" key={c} onClick={() => setEstandes((l) => l.filter((x) => x !== c))} className="rounded-full bg-emerald-400/20 px-3 py-1 text-sm font-semibold text-emerald-200">{c} ×</button>)}</div>
+                    </div>
+                  )}
                   <Campo id="mensagem" rotulo="Mensagem (opcional)">
                     <textarea id="mensagem" rows={3} className={`${entrada} h-auto resize-none py-4`} value={f.mensagem} onChange={(e) => mudar('mensagem', e.target.value)} placeholder="Conte o que sua empresa quer mostrar na feira" />
                   </Campo>

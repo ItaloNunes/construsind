@@ -13,6 +13,10 @@ export const FEIRA = {
   abertura: '2027-03-18T16:00:00-03:00',
   realizacao: 'Sinduscon Oeste RN',
   filiacao: 'Filiado à FIERN e à CBIC',
+  telefone: '+55 84 8726-6324',
+  whatsapp: '558487266324',
+  secretaria: 'Melissa, secretária executiva',
+  atendimento: 'Segunda a sexta, das 8h às 12h e das 14h às 18h',
   comercializacao: 'Personal Marketing',
   frase: 'Associe sua marca ao principal ambiente de negócios, conhecimento e relacionamento da construção civil no Oeste Potiguar.',
 };
@@ -190,6 +194,7 @@ export const GALERIA = [
 ];
 
 export const RENDERS = [
+  { src: '3d-externa', titulo: 'A feira vista de cima', legenda: 'Área externa na Rua Dracon de Albuquerque: duas entradas, Arena Inovação, casa steel frame e máquinas.', inteira: true },
   { src: '3d-fachada', titulo: 'Chegada', legenda: 'Entrada principal do Requinte Buffet com a marca Construsind e FIERN.' },
   { src: '3d-rua', titulo: 'Rua Dracon de Albuquerque', legenda: 'A rua vira área de exposição: máquinas e equipamentos ao ar livre, ao lado da entrada.' },
   { src: '3d-maquinas', titulo: 'Máquinas na rua', legenda: 'Vista de cima da área externa, com espaço para equipamentos de grande porte.' },

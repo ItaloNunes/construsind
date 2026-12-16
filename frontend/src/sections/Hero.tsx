@@ -58,11 +58,17 @@ export default function Hero() {
           <span className="text-white/80">{FEIRA.local}, {FEIRA.cidade}</span>
         </motion.div>
 
+        <motion.p
+          initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
+          className="mb-4 flex items-center gap-3 font-display text-[clamp(14px,1.6vw,19px)] font-semibold uppercase tracking-[0.12em] text-laranja"
+        >
+          <span className="h-0.5 w-10 bg-laranja" />Feira da Construção Civil do Oeste Potiguar
+        </motion.p>
         <TituloMascara
           as="h1"
-          texto={'O setor se encontra.\nOs negócios acontecem.'}
+          texto={'A maior feira da construção\ndo Oeste Potiguar.'}
           atraso={0.35}
-          className="max-w-[14ch] font-display text-[clamp(44px,8.2vw,112px)] font-semibold leading-[0.98] tracking-[-0.025em] [&>span:last-child]:text-laranja"
+          className="max-w-[18ch] font-display text-[clamp(40px,7vw,96px)] font-semibold leading-[0.98] tracking-[-0.025em] [&>span:last-child]:text-laranja"
         />
 
         <motion.p
@@ -71,7 +77,7 @@ export default function Hero() {
           transition={{ duration: 0.9, delay: 0.95, ease: EASE }}
           className="mt-7 max-w-xl text-lg leading-relaxed text-white/75 sm:text-xl"
         >
-          A Feira da Construção Civil do Sinduscon Oeste chega à {FEIRA.edicao} ainda maior: 90 estandes, rodada de negócios, arena científica e uma nova área externa.
+          Três dias em que quem constrói, vende e especifica se encontra no mesmo lugar. A {FEIRA.edicao} chega ainda maior: 90 estandes, rodada de negócios, Arena Científica e uma nova área externa. Realização Sinduscon Oeste RN.
         </motion.p>
 
         <motion.div
