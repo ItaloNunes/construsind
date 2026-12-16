@@ -16,4 +16,4 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGINS
-        value: https://construsind.vercel.app
+        value: https://construsind.online,https://www.construsind.online,https://construsind.onrender.com,https://construsind.vercel.app
