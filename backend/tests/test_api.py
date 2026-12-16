@@ -235,3 +235,31 @@ def test_reserva_pela_planta_vira_contato(cli, db):
     lead = db.tabelas["leads"][-1]
     assert lead["mensagem"].startswith("[Reserva pela planta]") and "05, 06" in lead["mensagem"]
     assert cli.post("/publico/reserva-planta", json={"nome": "Ana", "telefone": "84999990000", "estandes": [], "tempo_ms": 4000}).status_code == 422
+
+
+def test_venda_express(cli, db, entrar):
+    s, ha = db.semente, entrar("admin")
+    a5, a6 = s["estandes"]["A-05"]["id"], s["estandes"]["A-06"]["id"]
+    cota = s["cotas"]["expositor-Ouro"]["id"]
+    novo = {"tipo_pessoa": "pj", "razao_social": "Construtora Lançamento Ltda", "documento": "11222333000181", "telefone": "84999998888",
+            "email": "contato@lancamento.com", "endereco": {"logradouro": "Rua A", "numero": "1", "bairro": "Centro", "cidade": "Mossoró", "uf": "RN"},
+            "representante": {"nome": "Ana Souza", "cpf": "52998224725"}}
+    corpo = {"expositor": novo, "cota_id": cota, "estandes": [a5, a6], "valor_proposto": 30000, "forma_pagamento": plano(30000)}
+    assert cli.post("/venda-express", headers=entrar("joao"), json=corpo).status_code == 403   # só admin
+    r = cli.post("/venda-express", headers=ha, json={**corpo, "valor_proposto": 28000, "forma_pagamento": plano(28000)})
+    assert r.status_code == 422 and "motivo" in r.json()["detail"]
+    r = cli.post("/venda-express", headers=ha, json=corpo)
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["contrato"] is True
+    p = next(x for x in db.tabelas["propostas"] if x["id"] == out["proposta_id"])
+    assert p["status"] == "aprovada"
+    status = {e["codigo"]: e["status"] for e in db.tabelas["estandes"]}
+    assert status["A-05"] == status["A-06"] == "vendido"
+    assert len(db.tabelas["contratos_emissoes"]) == 1
+    pdf = cli.get(f"/propostas/{out['proposta_id']}/contrato/ultimo", headers=ha)
+    assert pdf.status_code == 200 and pdf.content[:4] == b"%PDF" and len(db.tabelas["contratos_emissoes"]) == 1
+    # mesmo CNPJ de novo: reaproveita o cadastro em vez de duplicar
+    r = cli.post("/venda-express", headers=ha, json={**corpo, "estandes": [s["estandes"]["A-01"]["id"]], "valor_proposto": 15000, "forma_pagamento": plano(15000)})
+    assert r.status_code == 200, r.text
+    assert sum(1 for x in db.tabelas["expositores"] if x["documento"] == "11222333000181") == 1

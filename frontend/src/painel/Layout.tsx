@@ -10,6 +10,7 @@ const ICONES: Record<string, string> = {
   estandes: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', propostas: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
   financeiro: 'M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6', usuarios: 'M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M10 11a4 4 0 100-8 4 4 0 000 8zM21 21v-2a4 4 0 00-3-3.9',
   config: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1V21a2 2 0 01-4 0v-.1A1.6 1.6 0 007 19.4a1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.6 1.6 0 003 14.2H3a2 2 0 010-4h.1A1.6 1.6 0 004.6 7a1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V1a2 2 0 014 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V7a1.6 1.6 0 001.5 1H23a2 2 0 010 4h-.1a1.6 1.6 0 00-1.5 1z',
+  express: 'M13 2L4 14h7l-1 8 9-12h-7z',
   historico: 'M12 8v4l3 2M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8M3 3v5h5',
 };
 
@@ -31,6 +32,7 @@ export default function Layout() {
     ['/painel/contatos', 'Contatos do site', 'contatos'],
     ['/painel/expositores', 'Expositores', 'expositores'],
     ['/painel/estandes', 'Estandes', 'estandes'],
+    ...(adm ? [['/painel/venda-express', 'Venda express', 'express']] : []),
     ['/painel/propostas', 'Propostas', 'propostas'],
     ['/painel/financeiro', 'Financeiro', 'financeiro'],
     ...(adm ? [['/painel/usuarios', 'Usuários', 'usuarios'], ['/painel/configuracoes', 'Cotas e pagamentos', 'config'], ['/painel/historico', 'Histórico', 'historico']] : []),

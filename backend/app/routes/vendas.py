@@ -493,3 +493,58 @@ def historico(pid: str, u=Depends(usuario_atual), db=Depends(get_db)):
         raise HTTPException(403, "Esta proposta é de outro corretor.")
     return db.table("logs_auditoria").select("*").eq("entidade", "propostas").eq("entidade_id", pid).order("criado_em").execute().data
 
+
+
+# ---------------------------------------------------------------- venda express (dia do lançamento)
+class VendaExpressIn(BaseModel):
+    expositor_id: str | None = None
+    expositor: dict = {}
+    cota_id: str
+    estandes: list[str] = []
+    valor_proposto: float | str
+    motivo_desconto: str = ""
+    forma_pagamento: dict
+
+
+@router.post("/venda-express")
+def venda_express(body: VendaExpressIn, u=Depends(exigir("admin")), db=Depends(get_db)):
+    """Num passo só: cadastra (ou reaproveita) o expositor, cria a proposta, aprova, marca os estandes como vendidos e gera o contrato."""
+    from .cadastros import ExpositorIn, _validar_expositor, criar_expositor
+    from .financeiro import gerar_contrato
+
+    if body.expositor_id:
+        ex = um(db, "expositores", body.expositor_id, "Expositor não encontrado.")
+    else:
+        dados = ExpositorIn(**{**body.expositor, "origem": body.expositor.get("origem") or "Venda express"})
+        d = _validar_expositor(dados)
+        dup = db.table("expositores").select("*").eq("documento", d["documento"]).limit(1).execute().data if d["documento"] else []
+        if dup:  # já cadastrado: atualiza com o que veio preenchido
+            novos = {k: v for k, v in d.items() if v not in ("", {}, None)}
+            ex = db.table("expositores").update(novos).eq("id", dup[0]["id"]).execute().data[0]
+        else:
+            ex = criar_expositor(dados, u, db)
+
+    cota = um(db, "cotas", body.cota_id, "Cota não encontrada.")
+    if cota["inclui_estande"] and not body.estandes:
+        raise HTTPException(422, "Escolha pelo menos um estande na planta.")
+    valor = dinheiro(body.valor_proposto)
+    tabela = dinheiro(_valor_tabela(db, cota, None, max(len(body.estandes) - 1, 0)))
+    if valor != tabela and len(body.motivo_desconto.strip()) < 5:
+        raise HTTPException(422, "O valor está diferente da tabela: escreva o motivo da condição especial.")
+
+    p = criar_proposta(PropostaIn(
+        expositor_id=ex["id"], cota_id=body.cota_id, estande_id=(body.estandes[0] if body.estandes else None),
+        estandes_adicionais=body.estandes[1:], valor_proposto=float(valor), confirmo_valor_diferente=True,
+        forma_pagamento=body.forma_pagamento, enviar=True, confirmacao_final=True), u, db)
+    if valor != tabela:
+        db.table("propostas").update({"desconto_valor": float(tabela - valor), "desconto_motivo": body.motivo_desconto.strip()[:300],
+                                      "desconto_aprovado_por": u["id"], "desconto_aprovado_em": agora().isoformat()}).eq("id", p["id"]).execute()
+    aprovar(p["id"], u, db)
+    numero = None
+    try:
+        gerar_contrato(p["id"], u, db)
+        numero = (um(db, "propostas", p["id"]) or {}).get("numero_contrato")
+    except HTTPException:
+        pass  # a venda fica registrada; o contrato pode ser gerado pela proposta
+    registrar(db, u, "criar", "propostas", p["id"], f"Venda express: proposta {_num(p)} de {ex['razao_social']} aprovada na hora")
+    return {"ok": True, "proposta_id": p["id"], "numero": _num(p), "numero_contrato": numero, "contrato": numero is not None}

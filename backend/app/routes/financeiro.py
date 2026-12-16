@@ -246,6 +246,20 @@ def gerar_contrato(pid: str, u=Depends(exigir("admin")), db=Depends(get_db)):
     return Response(pdf, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="contrato-{numero}-v{versao}.pdf"'})
 
 
+@router.get("/propostas/{pid}/contrato/ultimo")
+def contrato_ultimo(pid: str, u=Depends(exigir("admin")), db=Depends(get_db)):
+    """Reimprime a última versão emitida, sem gerar número nem versão nova."""
+    from .vendas import ver_proposta
+    em = db.table("contratos_emissoes").select("*").eq("proposta_id", pid).execute().data
+    if not em:
+        raise HTTPException(404, "O contrato ainda não foi emitido.")
+    ult = max(em, key=lambda e: e["versao"])
+    p = ver_proposta(pid, u, db)
+    nomes = {m["codigo"]: m["nome"] for m in db.table("meios_pagamento").select("*").execute().data}
+    pdf = pdf_contrato(p, edicao_atual(db), nomes, p["parcelas"], ult["numero"], ult["versao"])
+    return Response(pdf, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="contrato-{ult["numero"]}.pdf"'})
+
+
 @router.get("/parcelas/{pid}/recibo")
 def recibo(pid: str, u=Depends(exigir("admin")), db=Depends(get_db)):
     parc = um(db, "parcelas", pid, "Parcela não encontrada.")

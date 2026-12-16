@@ -4,11 +4,11 @@ import { abrirPdf, api } from '../api';
 import { ehAdmin, podeEditar, useSessao } from '../sessao';
 import { Botao, brl, Campo, Carregando, Cartao, dataBr, dataHoraBr, entrada, Erro, hojeIso, lerReais, Modal, Selo, Tabela, Titulo, useAviso, useDados, Vazio } from '../ui';
 
-const TIPOS = [['avista', 'À vista'], ['entrada', 'Entrada'], ['parcelas', 'Parcelas'], ['permuta', 'Permuta'], ['outro', 'Outro']];
-type Linha = { tipo: string; meio: string; qtd: number; valor_total: string; primeiro_vencimento: string; descricao: string };
-const novaLinha = (tipo = 'avista', valor = ''): Linha => ({ tipo, meio: tipo === 'permuta' ? 'permuta' : 'pix', qtd: 1, valor_total: valor, primeiro_vencimento: hojeIso(), descricao: '' });
-const mesQueVem = () => { const d = new Date(); d.setMonth(d.getMonth() + 1); return d.toISOString().slice(0, 10); };
-const fmt = (n: number) => (Number.isFinite(n) ? n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '');
+export const TIPOS = [['avista', 'À vista'], ['entrada', 'Entrada'], ['parcelas', 'Parcelas'], ['permuta', 'Permuta'], ['outro', 'Outro']];
+export type Linha = { tipo: string; meio: string; qtd: number; valor_total: string; primeiro_vencimento: string; descricao: string };
+export const novaLinha = (tipo = 'avista', valor = ''): Linha => ({ tipo, meio: tipo === 'permuta' ? 'permuta' : 'pix', qtd: 1, valor_total: valor, primeiro_vencimento: hojeIso(), descricao: '' });
+export const mesQueVem = () => { const d = new Date(); d.setMonth(d.getMonth() + 1); return d.toISOString().slice(0, 10); };
+export const fmt = (n: number) => (Number.isFinite(n) ? n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '');
 
 // ------------------------------------------------------------ lista
 export function Propostas() {
@@ -44,7 +44,7 @@ export function Propostas() {
 }
 
 // ------------------------------------------------------------ construtor do plano
-function PlanoPagamento({ linhas, setLinhas, valor, meios, obs, setObs }: { linhas: Linha[]; setLinhas: (l: Linha[]) => void; valor: number; meios: any[]; obs: string; setObs: (s: string) => void }) {
+export function PlanoPagamento({ linhas, setLinhas, valor, meios, obs, setObs }: { linhas: Linha[]; setLinhas: (l: Linha[]) => void; valor: number; meios: any[]; obs: string; setObs: (s: string) => void }) {
   const soma = linhas.reduce((s, l) => s + (lerReais(l.valor_total) || 0), 0);
   const dif = Math.round((valor - soma) * 100) / 100;
   const set = (i: number, k: keyof Linha, v: any) => setLinhas(linhas.map((l, j) => (j === i ? { ...l, [k]: v } : l)));
@@ -86,7 +86,7 @@ function PlanoPagamento({ linhas, setLinhas, valor, meios, obs, setObs }: { linh
 function paraLinhas(fp: any): Linha[] {
   return (fp?.componentes || []).map((c: any) => ({ ...c, valor_total: fmt(c.valor_total), descricao: c.descricao || '' }));
 }
-function paraForma(linhas: Linha[], obs: string) {
+export function paraForma(linhas: Linha[], obs: string) {
   return { componentes: linhas.map((l) => ({ ...l, valor_total: lerReais(l.valor_total) })), observacoes: obs };
 }
 
