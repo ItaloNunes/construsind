@@ -1,169 +1,131 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ehAdmin, useSessao } from '../sessao';
 import { Titulo } from '../ui';
 
-type Etapa = { id: string; titulo: string; tela?: [string, string]; resumo: string; passos: string[]; dica?: string; so_admin?: boolean };
+type Etapa = {
+  nome: string; quem: string; onde: [string, string];
+  passos: string[]; estande: [string, string]; proposta?: string; obs?: string;
+};
+
+const COR: Record<string, string> = {
+  Livre: 'bg-white text-tinta ring-1 ring-marinho/20',
+  Reservado: 'bg-amber-100 text-amber-800',
+  Vendido: 'bg-emerald-100 text-emerald-800',
+};
 
 const ETAPAS: Etapa[] = [
   {
-    id: 'visao', titulo: 'O caminho de uma venda', resumo: 'Todo estande vendido passa por estas etapas, nesta ordem:',
+    nome: 'Contato', quem: 'Equipe', onde: ['/painel/contatos', 'Contatos do site'],
     passos: [
-      'O interessado chega pelo site (planta, WhatsApp ou formulário) e aparece em Contatos do site.',
-      'Alguém da equipe assume o contato, conversa e transforma em Expositor.',
-      'Faz a Proposta (estande, cota, valor e forma de pagamento) e envia para aprovação.',
-      'O administrativo aprova: o estande fica vendido e as parcelas vão para o Financeiro.',
-      'Gera o contrato em PDF, imprime, colhe a assinatura e registra o contrato assinado.',
-      'O Financeiro acompanha as parcelas, dá baixa nos pagamentos e emite os recibos.',
+      'Clique em "Assumir" no contato que chegou pelo site.',
+      'Converse pelo WhatsApp e marque se a pessoa realmente falou.',
+      'Clique em "Virar expositor" e complete CNPJ, endereço e representante legal (é o que vai no contrato).',
     ],
-    dica: 'No dia do lançamento, a Venda express faz as etapas 2 a 5 de uma vez só.',
+    estande: ['Livre', 'O estande ainda não está preso a ninguém.'],
   },
   {
-    id: 'contatos', titulo: 'Contatos do site', tela: ['/painel/contatos', 'Abrir Contatos do site'],
-    resumo: 'Todo mundo que deixou nome e WhatsApp no site. Ninguém se perde, mesmo quem desistiu antes de mandar mensagem.',
+    nome: 'Proposta', quem: 'Equipe', onde: ['/painel/propostas/nova', 'Nova proposta'],
     passos: [
-      'Use os filtros verdes: "Reservas pela planta" (escolheu estande), "Botão do WhatsApp" (quis só conversar) e "WhatsApp a conferir".',
-      'Em "WhatsApp a conferir", compare com as conversas do WhatsApp da secretaria e marque "Sim, conversou" ou "Não chegou". Quem não chegou é o primeiro a ser chamado.',
-      'Clique em "Assumir" para ficar responsável pelo contato. O telefone completo aparece para quem assume.',
-      'Quando a conversa avançar, clique em "Virar expositor": o cadastro já vem preenchido com o que a pessoa informou.',
-      'Se não tiver interesse, use "Descartar".',
+      'Escolha o expositor, a cota e o(s) estande(s).',
+      'Confira o valor (se mudar da tabela, escreva o motivo) e monte a forma de pagamento.',
+      'Envie para aprovação. Use "PDF da proposta" se quiser mandar ao cliente antes.',
     ],
-    dica: 'Se a pessoa pedir para apagar os dados dela, use "Apagar dados (LGPD)". Não dá para desfazer.',
+    estande: ['Reservado', 'Fica segurado para esse cliente.'],
+    proposta: 'Aguardando aprovação',
+    obs: 'Se salvar só como rascunho, o estande fica segurado por 72 horas e depois é liberado. Proposta enviada não expira.',
   },
   {
-    id: 'expositores', titulo: 'Expositores', tela: ['/painel/expositores', 'Abrir Expositores'],
-    resumo: 'O cadastro de cada empresa ou pessoa que vai expor. É daqui que saem os dados do contrato.',
+    nome: 'Aprovação', quem: 'Administrativo', onde: ['/painel/propostas', 'Propostas'],
     passos: [
-      'Clique em "Novo expositor" ou chegue aqui pelo "Virar expositor" de um contato.',
-      'Preencha com cuidado CNPJ (ou CPF), razão social, endereço e o representante legal com CPF: é exatamente o que vai no contrato.',
-      'Dentro do expositor você vê as propostas dele e pode gerar o acesso ao portal, onde ele baixa contrato e recibos.',
+      'Em Propostas, abra a proposta "Aguardando aprovação" e confira expositor, estande, valor e parcelas.',
+      'Clique em "Aprovar". Se algo estiver errado, "Recusar" com o motivo.',
     ],
+    estande: ['Vendido', 'As parcelas já aparecem no Financeiro.'],
+    proposta: 'Aprovada',
+    obs: 'Se recusar, o estande volta a ficar livre.',
   },
   {
-    id: 'estandes', titulo: 'Estandes', tela: ['/painel/estandes', 'Abrir Estandes'],
-    resumo: 'A situação de cada um dos 90 estandes: livre, reservado, vendido ou bloqueado.',
+    nome: 'Contrato', quem: 'Administrativo', onde: ['/painel/propostas', 'Propostas'],
     passos: [
-      'No sistema os estandes aparecem como A-01 a A-54 e B-01 a B-36. Na planta e no contrato eles são 01 a 90 (B-01 é o 55).',
-      'Clique em um estande livre e em "Fazer proposta com este estande" para começar a venda a partir dele.',
-      'O administrativo pode "Bloquear" um estande que não deve ser vendido e "Liberar" depois.',
+      'Na proposta aprovada, clique em "Gerar contrato (PDF)": sai no modelo do Sinduscon, já numerado.',
+      'Imprima e colha as assinaturas.',
+      'Com ele assinado, clique em "Registrar contrato assinado".',
     ],
+    estande: ['Vendido', ''],
+    proposta: 'Contrato assinado',
+    obs: 'Precisou mudar algo? Use "Corrigir dados" e gere o contrato de novo: sai uma nova versão com o mesmo número.',
   },
   {
-    id: 'propostas', titulo: 'Propostas', tela: ['/painel/propostas', 'Abrir Propostas'],
-    resumo: 'É a negociação: estande, cota, valor e como o cliente vai pagar.',
+    nome: 'Financeiro', quem: 'Administrativo', onde: ['/painel/financeiro', 'Financeiro'],
     passos: [
-      'Clique em "Nova proposta", escolha o expositor, a cota e o estande (dá para incluir mais de um).',
-      'O valor vem da tabela da cota. Se for diferente, o sistema pede o motivo, e desconto especial depende do administrativo.',
-      'Monte o pagamento: à vista, entrada, parcelas no boleto, cartão, PIX ou condição especial. O botão "Modelo 30% + 3x" monta o mais comum.',
-      'Pode "Salvar rascunho" e continuar depois. Quando estiver certo, envie para aprovação.',
-      'Use "PDF da proposta" para mandar a proposta ao cliente antes de fechar.',
+      'Acompanhe as parcelas em "Em aberto", "Vencidas" e "A vencer".',
+      'Quando o pagamento cair, clique em "Dar baixa" e confirme a data e a forma.',
+      'Clique em "Recibo" para gerar o comprovante. Baixa errada: "Estornar".',
     ],
-  },
-  {
-    id: 'aprovacao', titulo: 'Aprovação e contrato', tela: ['/painel/propostas', 'Abrir a fila de aprovação'], so_admin: true,
-    resumo: 'Só o administrativo aprova. É a aprovação que transforma a proposta em venda.',
-    passos: [
-      'Em Propostas, clique em "Fila de aprovação" e abra cada proposta pendente.',
-      'Confira expositor, estande, valor e parcelas. Clique em "Aprovar" (ou "Recusar" explicando o motivo).',
-      'Ao aprovar, o estande fica vendido e as parcelas entram no Financeiro automaticamente.',
-      'Clique em "Gerar contrato (PDF)": ele sai no modelo oficial do Sinduscon, com número próprio. Imprima e colha as assinaturas.',
-      'Com o contrato assinado em mãos, clique em "Registrar contrato assinado".',
-    ],
-    dica: 'Se algo mudar depois, use "Corrigir dados" na proposta e gere o contrato de novo: ele sai como nova versão, com o mesmo número.',
-  },
-  {
-    id: 'express', titulo: 'Venda express (dia do lançamento)', tela: ['/painel/venda-express', 'Abrir Venda express'], so_admin: true,
-    resumo: 'Para vender na hora, com o cliente na sua frente. Uma tela só, e o contrato sai pronto para assinar.',
-    passos: [
-      'Toque nos estandes livres na planta (pode escolher mais de um).',
-      'Cliente novo: digite o CNPJ e clique em "Buscar" para puxar os dados da Receita. Confira e complete o representante legal e o CPF dele.',
-      'Escolha a cota. O valor se calcula sozinho; se mudar, escreva o motivo.',
-      'Toque no pagamento combinado (PIX à vista, Cartão, Boleto 4x ou Entrada + 3x) ou monte uma condição especial.',
-      'Clique em "Fechar venda e imprimir contrato". O contrato abre numa aba nova para imprimir.',
-      'Se a aba não abrir, use "Imprimir contrato de novo". Depois clique em "Nova venda".',
-    ],
-    dica: 'Deixe o computador ligado à impressora e com internet garantida (roteador ou celular como ponto de acesso).',
-  },
-  {
-    id: 'financeiro', titulo: 'Financeiro', tela: ['/painel/financeiro', 'Abrir Financeiro'],
-    resumo: 'Todas as parcelas a receber, com vencimento e situação.',
-    passos: [
-      'Use os filtros "Em aberto", "Vencidas" e "A vencer" para saber quem cobrar. A aba "Reservas ativas" mostra os estandes segurados.',
-      'Quando o pagamento cair, clique em "Dar baixa", informe a data e a forma, e "Confirmar baixa".',
-      'Clique em "Recibo" para gerar o recibo daquela parcela. O expositor também consegue baixar pelo portal.',
-      'Baixa feita por engano: use "Estornar".',
-    ],
-  },
-  {
-    id: 'admin', titulo: 'Usuários, cotas e histórico', tela: ['/painel/usuarios', 'Abrir Usuários'], so_admin: true,
-    resumo: 'Configurações que só o administrativo vê.',
-    passos: [
-      'Usuários: "Novo acesso" cria o login de alguém da equipe. A senha inicial é o telefone; no primeiro acesso a pessoa cria a própria senha e aceita o termo de sigilo.',
-      'Se alguém esquecer a senha, use "Redefinir senha".',
-      'Cotas e pagamentos: valores e itens de cada cota e as formas de pagamento aceitas.',
-      'Histórico: tudo o que foi feito no sistema, por quem e quando.',
-    ],
-  },
-  {
-    id: 'cuidados', titulo: 'Cuidados com os dados (LGPD)',
-    resumo: 'Os dados dos clientes são do Sinduscon. Ao entrar no sistema você aceitou o termo de sigilo.',
-    passos: [
-      'Use os dados só para o trabalho da Construsind. Não copie listas nem repasse para ninguém.',
-      'Não compartilhe sua senha. Cada pessoa tem o próprio login e tudo fica registrado no Histórico.',
-      'Saia do sistema ("Sair", no menu) quando usar um computador que não é seu.',
-    ],
+    estande: ['Vendido', ''],
+    obs: 'O expositor também baixa o contrato e os recibos no portal (Expositores → abrir o expositor → "Criar acesso ao portal").',
   },
 ];
 
+function Selo({ s }: { s: string }) {
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${COR[s] || 'bg-marinho/10 text-marinho'}`}>{s}</span>;
+}
+
 export function Tutorial() {
-  const { usuario } = useSessao();
-  const adm = ehAdmin(usuario);
-  const etapas = ETAPAS.filter((e) => adm || !e.so_admin);
-  const [aberta, setAberta] = useState<string>('visao');
+  const [i, setI] = useState(0);
+  const e = ETAPAS[i];
   return (
     <>
-      <Titulo sub="Como o sistema funciona, do primeiro contato ao recibo. Volte aqui sempre que precisar.">Como usar o sistema</Titulo>
-      <nav className="mb-5 flex flex-wrap gap-2" aria-label="Etapas do tutorial">
-        {etapas.map((e, i) => (
-          <a key={e.id} href={`#${e.id}`} onClick={() => setAberta(e.id)} className={`rounded-full px-3.5 py-1.5 text-sm ${aberta === e.id ? 'bg-marinho text-white' : 'bg-white ring-1 ring-marinho/10 hover:ring-marinho/30'}`}>
-            {i + 1}. {e.titulo.split(' (')[0]}
-          </a>
+      <Titulo sub="O caminho de toda venda, em 5 etapas. Clique em cada uma.">Como usar o sistema</Titulo>
+      <ol className="grid grid-cols-5 gap-1.5 sm:gap-2" aria-label="Etapas">
+        {ETAPAS.map((x, k) => (
+          <li key={x.nome}>
+            <button type="button" onClick={() => setI(k)} aria-current={k === i ? 'step' : undefined}
+              className={`flex h-full w-full flex-col items-center gap-1.5 rounded-2xl px-1 py-3 text-center transition sm:px-3 sm:py-4 ${k === i ? 'bg-marinho text-white shadow-lg' : k < i ? 'bg-marinho/10 text-marinho' : 'bg-white text-marinho ring-1 ring-marinho/10 hover:ring-marinho/30'}`}>
+              <span className={`grid h-8 w-8 place-items-center rounded-full text-sm font-bold sm:h-9 sm:w-9 ${k === i ? 'bg-laranja text-white' : 'bg-marinho/10'}`}>{k + 1}</span>
+              <span className="text-[11px] font-semibold leading-tight sm:text-[15px]">{x.nome}</span>
+              <span className={`hidden text-xs sm:block ${k === i ? 'text-white/60' : 'text-tinta/50'}`}>{x.quem}</span>
+            </button>
+          </li>
         ))}
-      </nav>
-      <ol className="grid gap-3">
-        {etapas.map((e, i) => {
-          const on = aberta === e.id;
-          return (
-            <li key={e.id} id={e.id} className="scroll-mt-24 overflow-hidden rounded-2xl bg-white ring-1 ring-marinho/10">
-              <button type="button" onClick={() => setAberta(on ? '' : e.id)} aria-expanded={on} className="flex w-full items-center gap-4 p-5 text-left">
-                <span className={`grid h-10 w-10 flex-none place-items-center rounded-full font-display text-lg font-semibold ${on ? 'bg-laranja text-white' : 'bg-creme text-marinho'}`}>{i + 1}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-display text-lg font-semibold text-marinho">{e.titulo}</span>
-                  <span className="block text-sm text-tinta/60">{e.resumo}</span>
-                </span>
-                <span className={`text-xl text-tinta/40 transition ${on ? 'rotate-180' : ''}`} aria-hidden="true">⌄</span>
-              </button>
-              {on && (
-                <div className="border-t border-marinho/10 px-5 pb-5 pt-4 sm:pl-[76px]">
-                  <ol className="grid gap-2.5">
-                    {e.passos.map((p, k) => (
-                      <li key={k} className="flex gap-3 text-[15px] leading-relaxed text-tinta">
-                        <span className="mt-0.5 grid h-6 w-6 flex-none place-items-center rounded-full bg-marinho/10 text-xs font-bold text-marinho">{k + 1}</span>
-                        <span>{p}</span>
-                      </li>
-                    ))}
-                  </ol>
-                  {e.dica && <p className="mt-4 rounded-xl bg-laranja/10 px-4 py-3 text-sm text-tinta"><strong className="text-laranja-600">Dica:</strong> {e.dica}</p>}
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {e.tela && <Link to={e.tela[0]} className="inline-flex h-10 items-center rounded-full bg-marinho px-4 text-sm font-semibold text-white hover:bg-marinho-900">{e.tela[1]} →</Link>}
-                    {i < etapas.length - 1 && <a href={`#${etapas[i + 1].id}`} onClick={() => setAberta(etapas[i + 1].id)} className="inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-marinho ring-1 ring-marinho/15 hover:ring-marinho/40">Próxima etapa</a>}
-                  </div>
-                </div>
-              )}
-            </li>
-          );
-        })}
       </ol>
+      <section className="mt-4 rounded-3xl bg-white p-5 ring-1 ring-marinho/10 sm:p-7">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold text-laranja-600">Etapa {i + 1} de 5 · {e.quem}</p>
+            <h2 className="mt-1 font-display text-2xl font-semibold text-marinho">{e.nome}</h2>
+          </div>
+          <Link to={e.onde[0]} className="inline-flex h-10 items-center rounded-full bg-marinho px-4 text-sm font-semibold text-white hover:bg-marinho-900">Abrir {e.onde[1]} →</Link>
+        </div>
+        <div className="mt-5 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+          <ol className="grid content-start gap-3">
+            {e.passos.map((p, k) => (
+              <li key={k} className="flex gap-3 text-[16px] leading-relaxed text-tinta">
+                <span className="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-full bg-laranja/15 text-sm font-bold text-laranja-600">{k + 1}</span>
+                <span>{p}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="grid content-start gap-3 rounded-2xl bg-creme/70 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-tinta/50">Depois desta etapa</p>
+            <p className="flex flex-wrap items-center gap-2 text-sm">Estande: <Selo s={e.estande[0]} /> <span className="text-tinta/60">{e.estande[1]}</span></p>
+            {e.proposta && <p className="flex flex-wrap items-center gap-2 text-sm">Proposta: <Selo s={e.proposta} /></p>}
+            {e.obs && <p className="border-t border-marinho/10 pt-3 text-sm text-tinta/70">{e.obs}</p>}
+          </div>
+        </div>
+        <div className="mt-6 flex justify-between border-t border-marinho/10 pt-4">
+          <button type="button" disabled={i === 0} onClick={() => setI(i - 1)} className="text-sm font-semibold text-marinho disabled:opacity-30">← Anterior</button>
+          <button type="button" disabled={i === ETAPAS.length - 1} onClick={() => setI(i + 1)} className="text-sm font-semibold text-marinho disabled:opacity-30">Próxima →</button>
+        </div>
+      </section>
+      <section className="mt-4 grid gap-3 rounded-3xl bg-laranja/10 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
+        <div>
+          <p className="font-display text-lg font-semibold text-marinho">Atalho: Venda express (dia do lançamento)</p>
+          <p className="mt-1 text-[15px] text-tinta/75">Faz as etapas 1 a 4 numa tela só: cadastra o cliente, cria e aprova a proposta, marca o estande como vendido e já imprime o contrato. Depois da assinatura, abra a proposta e clique em "Registrar contrato assinado".</p>
+        </div>
+        <Link to="/painel/venda-express" className="inline-flex h-10 items-center justify-center rounded-full bg-laranja px-4 text-sm font-semibold text-white">Abrir Venda express →</Link>
+      </section>
+      <p className="mt-4 text-sm text-tinta/55">Os dados dos clientes são do Sinduscon: use só para a Construsind, não repasse e não compartilhe sua senha. Tudo fica registrado no Histórico.</p>
     </>
   );
 }
