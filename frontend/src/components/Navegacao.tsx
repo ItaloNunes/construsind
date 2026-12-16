@@ -36,7 +36,7 @@ export default function Navegacao({ onLogo }: { onLogo?: () => void }) {
       >
         <nav
           className={`mx-auto flex max-w-conteudo items-center justify-between gap-4 rounded-2xl px-4 py-2.5 transition-[background,box-shadow,backdrop-filter] duration-500 ease-suave sm:px-5 ${
-            solida ? 'bg-marinho-950/75 shadow-[0_10px_40px_-12px_rgba(0,0,0,.5)] ring-1 ring-white/10 backdrop-blur-xl' : 'bg-transparent'
+            solida ? 'bg-marinho-950/95 shadow-[0_10px_40px_-12px_rgba(0,0,0,.5)] ring-1 ring-white/10 backdrop-blur-xl' : 'bg-transparent'
           }`}
           aria-label="Principal"
         >

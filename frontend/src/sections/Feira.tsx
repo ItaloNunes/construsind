@@ -78,11 +78,24 @@ export function Dimensoes() {
   const [ativa, setAtiva] = useState(0);
   return (
     <section className="bg-creme text-tinta">
-      <div className="mx-auto grid max-w-conteudo gap-12 px-5 py-24 sm:px-8 md:grid-cols-2 md:py-32">
-        <div>
+      <div className="mx-auto grid max-w-conteudo grid-cols-1 gap-12 px-5 py-24 sm:px-8 md:grid-cols-2 md:py-32">
+        <div className="min-w-0">
           <Revelar><Rotulo>Muito além de exposição</Rotulo></Revelar>
           <TituloMascara texto={'O que você encontra\nna feira'} className="mt-5 font-display text-[clamp(36px,5vw,60px)] font-semibold leading-[1.02] tracking-[-0.02em] text-marinho" />
-          <ul className="mt-10 divide-y divide-marinho/10 border-y border-marinho/10">
+          {/* Celular: cartões que deslizam, cada um com foto, título e texto. */}
+          <div className="no-scrollbar -mx-5 mt-8 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 md:hidden">
+            {DIMENSOES.map((d) => (
+              <article key={d.titulo} className="w-[80vw] max-w-[340px] flex-none snap-start overflow-hidden rounded-3xl bg-white ring-1 ring-marinho/10">
+                <img src={img(d.imagem, true)} alt="" className="h-44 w-full object-cover" loading="lazy" />
+                <div className="p-5">
+                  <h3 className="font-display text-xl font-semibold text-marinho">{d.titulo}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-tinta/70">{d.texto}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="mt-3 text-sm text-tinta/50 md:hidden">Arraste para o lado →</p>
+          <ul className="mt-10 hidden divide-y divide-marinho/10 border-y border-marinho/10 md:block">
             {DIMENSOES.map((d, i) => {
               const on = i === ativa;
               return (
@@ -117,7 +130,7 @@ export function Dimensoes() {
             })}
           </ul>
         </div>
-        <div className="relative min-h-[380px] overflow-hidden rounded-[32px] bg-marinho md:min-h-0">
+        <div className="relative hidden min-h-[380px] overflow-hidden rounded-[32px] bg-marinho md:block md:min-h-0">
           <AnimatePresence mode="popLayout">
             <motion.img
               key={ativa}
