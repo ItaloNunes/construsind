@@ -84,12 +84,11 @@ function Comparativo({ perfil, onEscolher }: { perfil: Perfil; onEscolher: (e: E
 }
 
 const BENEFICIOS_ASSOCIADO = [
-  'Valor exclusivo, bem abaixo da tabela de expositores',
-  'Prioridade na escolha do estande na planta',
-  'Pagamento facilitado e condições combinadas direto com o Sinduscon',
-  'Marca identificada como associada nos canais da feira',
-  'Participação na Rodada de Negócios',
-  'Acesso à programação técnica da Arena Científica',
+  'Condição diferenciada para expor, apresentada pela secretaria executiva',
+  'Atendimento direto com o Sinduscon Oeste RN para combinar a participação',
+  'Possibilidade de condições de pagamento ajustadas ao associado',
+  'Oportunidade de aproveitar a Rodada de Negócios e a Arena Científica',
+  'Mais visibilidade para a sua marca junto ao setor da construção',
 ];
 
 function Associado() {

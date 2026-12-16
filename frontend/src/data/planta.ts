@@ -95,3 +95,13 @@ export const PLANTA_POS: Record<number, [number, number]> = {
 };
 // Número da planta (01 a 90) → código no sistema (A-01…A-54, B-01…B-36).
 export const codigoSistema = (n: number) => (n <= 54 ? `A-${String(n).padStart(2, '0')}` : `B-${String(n - 54).padStart(2, '0')}`);
+
+// Construsind Decor (piso superior, piso-superior.webp 1053x1400). Números 101-117 = D01-D17.
+export const DECOR_LADO = { w: 5.4, h: 4.1 };
+const px = (x: number, y: number): [number, number] => [+(x / 10.53).toFixed(3), +(y / 14).toFixed(3)];
+export const DECOR_POS: Record<number, [number, number]> = Object.fromEntries([
+  ...[247, 315, 383, 451, 519, 590].map((x) => px(x, 712)),
+  ...[192, 259, 326, 394, 461, 530, 598, 667].map((x) => px(x, 855)),
+  ...[310, 375, 436].map((y) => px(765, y)),
+].map((p, i) => [101 + i, p]));
+export const rotuloEstande = (n: number) => (n > 100 ? `D${String(n - 100).padStart(2, '0')}` : String(n).padStart(2, '0'));
