@@ -77,10 +77,10 @@ function PisoInferior({ ocupados, selecionados, onClicar, onEstande }: { ocupado
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 + i * 0.006 }}
             aria-label={`Estande ${String(n).padStart(2, '0')}, 9 metros quadrados, ${ocupado ? 'indisponível' : marcado ? 'selecionado' : 'disponível'}`}
             aria-pressed={marcado}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-[4px] transition-all duration-200 ${ocupado ? 'cursor-not-allowed bg-marinho-950/60' : marcado ? 'bg-emerald-500/55 ring-2 ring-emerald-500 ring-offset-1' : 'hover:bg-laranja/35 hover:ring-2 hover:ring-laranja'}`}
+            title={`Estande ${String(n).padStart(2, "0")}${ocupado ? " · indisponível" : ""}`}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-[4px] transition-all duration-200 ${ocupado ? 'cursor-not-allowed bg-slate-500/70' : marcado ? 'bg-emerald-500/60 ring-2 ring-emerald-600' : 'bg-laranja/10 ring-1 ring-laranja/70 hover:bg-laranja/35 hover:ring-2'}`}
             style={{ left: `${x}%`, top: `${y}%`, width: `${PLANTA_LADO.w}%`, height: `${PLANTA_LADO.h}%` }}
           >
-            {ocupado && <span className="text-[9px] font-semibold uppercase text-white sm:text-[11px]">ocup.</span>}
           </motion.button>
         );
       })}
@@ -176,7 +176,7 @@ const ABAS = [['inferior', 'Piso inferior'], ['superior', 'Piso superior'], ['ex
 
 export default function Planta() {
   const [aba, setAba] = useState<(typeof ABAS)[number][0]>('inferior');
-  const [estande, setEstande] = useState<number | null>(null);
+  const [, setEstande] = useState<number | null>(null);
   const [cena, setCena] = useState(0);
   const [ocupados, setOcupados] = useState<Set<string>>(new Set());
   const [sel, setSel] = useState<number[]>([]);
@@ -219,17 +219,18 @@ export default function Planta() {
                 {aba === 'externa' && <TourCena i={cena} setI={setCena} />}
               </motion.div>
             </AnimatePresence>
-            <AnimatePresence>
-              {estande && aba === 'inferior' && (
-                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="pointer-events-none absolute left-4 top-4 rounded-xl bg-white px-4 py-2 text-sm text-marinho shadow-xl">
-                  <strong className="font-display text-base">Estande {nn(estande)}</strong> · 9 m² · {ocupados.has(codigoSistema(estande)) ? <span className="text-tinta/50">indisponível</span> : <span className="font-semibold text-emerald-600">{sel.includes(estande) ? 'selecionado' : 'clique para selecionar'}</span>}
-                </motion.div>
-              )}
-            </AnimatePresence>
             <span className={`pointer-events-none absolute right-4 hidden text-[11px] sm:block text-white/40 ${aba === 'externa' ? 'top-8' : 'bottom-3'}`}>{aba === 'externa' ? 'Imagem ilustrativa do projeto' : 'Desenho ilustrativo'}</span>
           </div>
 
-          <aside className="flex flex-col gap-6">
+          {aba === 'inferior' && (
+            <ul className="-mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/75 lg:col-start-1" aria-label="Legenda da planta">
+              {[['bg-laranja/20 ring-1 ring-laranja', 'Disponível'], ['bg-emerald-500 ring-1 ring-emerald-600', 'Selecionado'], ['bg-slate-500', 'Reservado ou vendido']].map(([c, t]) => (
+                <li key={t} className="flex items-center gap-2"><span className={`h-3.5 w-3.5 rounded-[4px] ${c}`} />{t}</li>
+              ))}
+              <li className="text-white/50">Estande de 9 m²</li>
+            </ul>
+          )}
+          <aside className="flex flex-col gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             {aba === 'inferior' && (
               <div className="rounded-2xl bg-white p-5 text-marinho shadow-xl">
                 {sel.length === 0 ? (
