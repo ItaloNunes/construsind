@@ -285,3 +285,14 @@ def test_marcar_se_conversou_no_whatsapp(cli, db, entrar):
     assert lead["whatsapp_conversou"] is True and lead["status"] == "em_contato"
     cli.patch(f"/leads/{lead['id']}", headers=entrar("admin"), json={"whatsapp_conversou": False})
     assert lead["whatsapp_conversou"] is False
+
+
+def test_criar_usuario_com_senha_inicial(cli, db, entrar):
+    ha = entrar("admin")
+    r = cli.post("/usuarios", headers=ha, json={"nome": "gabriela vilela", "usuario": "gabriela.vilela", "papel": "admin", "senha_inicial": "1234567"})
+    assert r.status_code == 422
+    r = cli.post("/usuarios", headers=ha, json={"nome": "gabriela vilela", "usuario": "gabriela.vilela", "papel": "admin", "senha_inicial": "12345678"})
+    assert r.status_code == 200, r.text
+    login = cli.post("/auth/login", json={"usuario": "gabriela.vilela", "senha": "12345678"})
+    assert login.status_code == 200, login.text
+    assert cli.post("/usuarios", headers=ha, json={"nome": "Sem Nada", "usuario": "sem.nada", "papel": "admin"}).status_code == 422

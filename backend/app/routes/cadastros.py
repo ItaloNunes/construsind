@@ -25,8 +25,9 @@ class UsuarioIn(BaseModel):
     nome: str
     usuario: str
     papel: str = "corretor"
-    telefone: str
+    telefone: str = ""
     email: str = ""
+    senha_inicial: str = ""   # opcional: senão a senha inicial é o telefone
 
 
 @router.get("/usuarios")
@@ -37,16 +38,21 @@ def listar_usuarios(u=Depends(exigir("admin")), db=Depends(get_db)):
 def _criar_usuario(db, body: UsuarioIn, ator: dict) -> dict:
     if body.papel not in PAPEIS_API:
         raise HTTPException(422, "Papel inválido. Use corretor, admin ou sinduscon.")
-    if not telefone_valido(body.telefone):
-        raise HTTPException(422, f"Telefone de {body.nome} inválido: a senha inicial é o telefone, informe com DDD.")
+    senha = body.senha_inicial.strip()
+    if senha and len(senha) < 8:
+        raise HTTPException(422, "A senha inicial precisa ter pelo menos 8 caracteres.")
+    if body.telefone.strip() and not telefone_valido(body.telefone):
+        raise HTTPException(422, f"Telefone de {body.nome} inválido: informe com DDD.")
+    if not senha and not body.telefone.strip():
+        raise HTTPException(422, f"Informe o celular de {body.nome} (vira a senha inicial) ou defina uma senha inicial.")
     login = body.usuario.strip().lower()
     if len(login) < 3 or " " in login:
         raise HTTPException(422, "O usuário de login precisa ter 3 letras ou mais e nenhum espaço.")
     if db.table("usuarios").select("*").eq("usuario", login).limit(1).execute().data:
         raise HTTPException(409, f"Já existe alguém com o usuário “{login}”.")
     novo = db.table("usuarios").insert({
-        "nome": nome_titulo(body.nome), "usuario": login, "papel": body.papel, "telefone": body.telefone.strip(),
-        "email": body.email.strip().lower() or None, "senha_hash": gerar_hash(digitos(body.telefone)), "senha_customizada": False,
+        "nome": nome_titulo(body.nome), "usuario": login, "papel": body.papel, "telefone": body.telefone.strip() or None,
+        "email": body.email.strip().lower() or None, "senha_hash": gerar_hash(senha or digitos(body.telefone)), "senha_customizada": False,
     }).execute().data[0]
     registrar(db, ator, "criar", "usuarios", novo["id"], f"Criou o acesso de {novo['nome']} ({novo['papel']})")
     return novo

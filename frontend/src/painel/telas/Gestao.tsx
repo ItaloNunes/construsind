@@ -111,11 +111,11 @@ export function Usuarios() {
   const { usuario } = useSessao();
   const { dados, erro, carregando, recarregar } = useDados<any[]>('/usuarios');
   const [novo, setNovo] = useState(false);
-  const [f, setF] = useState({ nome: '', usuario: '', papel: 'corretor', telefone: '', email: '' });
+  const [f, setF] = useState({ nome: '', usuario: '', papel: 'corretor', telefone: '', email: '', senha_inicial: '' });
   const [errForm, setErrForm] = useState('');
   const criar = async (e: FormEvent) => {
     e.preventDefault(); setErrForm('');
-    try { await api('/usuarios', { corpo: f }); aviso(`Acesso criado. A senha inicial de ${f.nome.split(' ')[0]} é o telefone (só números).`); setNovo(false); setF({ nome: '', usuario: '', papel: 'corretor', telefone: '', email: '' }); recarregar(); } catch (er: any) { setErrForm(er.message); }
+    try { await api('/usuarios', { corpo: f }); aviso(f.senha_inicial ? `Acesso criado com a senha inicial definida.` : `Acesso criado. A senha inicial de ${f.nome.split(' ')[0]} é o telefone (só números).`); setNovo(false); setF({ nome: '', usuario: '', papel: 'corretor', telefone: '', email: '', senha_inicial: '' }); recarregar(); } catch (er: any) { setErrForm(er.message); }
   };
   const editar = async (id: string, corpo: any, ok: string) => { try { await api(`/usuarios/${id}`, { metodo: 'PATCH', corpo }); aviso(ok); recarregar(); } catch (er: any) { aviso(er.message, 'erro'); } };
   const redefinir = async (u: any) => {
@@ -155,8 +155,9 @@ export function Usuarios() {
           <div className="grid grid-cols-2 gap-3">
             <Campo rotulo="Login" dica="Sem espaços. Ex.: joao.silva"><input className={entrada} value={f.usuario} onChange={(e) => setF({ ...f, usuario: e.target.value.toLowerCase().replace(/\s/g, '') })} required /></Campo>
             <Campo rotulo="Papel"><select className={entrada} value={f.papel} onChange={(e) => setF({ ...f, papel: e.target.value })}>{['corretor', 'admin', 'sinduscon'].map((p) => <option key={p} value={p}>{NOMES[p]}</option>)}</select></Campo>
-            <Campo rotulo="Celular (vira a senha inicial)"><input className={entrada} value={f.telefone} onChange={(e) => setF({ ...f, telefone: e.target.value })} inputMode="tel" required /></Campo>
+            <Campo rotulo="Celular" dica="Se não definir senha, o celular vira a senha inicial"><input className={entrada} value={f.telefone} onChange={(e) => setF({ ...f, telefone: e.target.value })} inputMode="tel" /></Campo>
             <Campo rotulo="E-mail"><input className={entrada} type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Campo>
+            <Campo rotulo="Senha inicial (opcional)" dica="Mínimo 8 caracteres. A pessoa troca no primeiro acesso."><input className={entrada} value={f.senha_inicial || ''} onChange={(e) => setF({ ...f, senha_inicial: e.target.value })} autoComplete="new-password" /></Campo>
           </div>
           <Erro msg={errForm} />
           <div className="flex justify-end gap-2"><Botao type="button" variante="secundario" onClick={() => setNovo(false)}>Cancelar</Botao><Botao variante="laranja">Criar acesso</Botao></div>
